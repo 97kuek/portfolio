@@ -22,7 +22,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           },
         })
       })
-      await page.goto("/blog/ddd-clean-architecture")
+      await page.goto("/blog/jigjp-sabera-internship")
       const stylesheet = page.locator(
         'link[rel="stylesheet"][href^="/styles/code-"]',
       )
@@ -48,9 +48,9 @@ for (const colorScheme of ["light", "dark"] as const) {
             () => (window as unknown as { copiedCode: string }).copiedCode,
           ),
         )
-        .toContain("ソースコードの参照")
-      await page.locator('a[href="/blog/azure-ai-overview"]').first().click()
-      await expect(page.locator("h1")).toContainText("Azure AI")
+        .toContain("10_〇〇.md")
+      await page.locator("[data-language-switch]").click()
+      await expect(page).toHaveURL(/\/en\/blog\/jigjp-sabera-internship$/)
       await expect(stylesheet).toHaveCount(1)
       await expect(stylesheet).toHaveAttribute("href", href!)
       await expect

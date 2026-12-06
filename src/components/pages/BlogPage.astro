@@ -5,7 +5,11 @@ import FormattedDate from "@/components/base/FormattedDate.astro"
 import PostRow from "@/components/blog/PostRow.astro"
 import { SITE } from "@site-config"
 import Pagination from "@/components/base/Pagination.astro"
-import { getPostsInLocale, withMetadata } from "@/lib/blog/listing"
+import {
+  getBlogPageCount,
+  getPostsInLocale,
+  withMetadata,
+} from "@/lib/blog/listing"
 import { getSiteLocale } from "@/lib/i18n"
 import { sectionCrumb, sectionLabel, sectionPath } from "@/lib/sections"
 
@@ -23,7 +27,7 @@ const { page = 1 } = Astro.props
 
 const posts = await getPostsInLocale(locale)
 const perPage = SITE.blog.postsPerPage
-const totalPages = Math.max(1, Math.ceil(posts.length / perPage))
+const totalPages = getBlogPageCount(posts.length)
 const entries = await withMetadata(
   posts.slice((page - 1) * perPage, page * perPage),
 )

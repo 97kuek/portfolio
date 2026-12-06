@@ -11,15 +11,18 @@ import {
   getProfileLinkPlacement,
 } from "@/components/profile/helper"
 import { getSiteLocale, localizedPath } from "@/lib/i18n"
-import { getLanguageSwitchPath } from "@/lib/translation-routes"
 import { navLabel, sectionLabel, sectionPath } from "@/lib/sections"
 import { getUIStrings } from "@/lib/ui-strings"
 
+interface Props {
+  languageHref: string
+}
+
+const { languageHref } = Astro.props
 const headerLinks = getProfileLinkPlacement("header")
 const hasHeaderLinks = headerLinks.length > 0
 const locale = getSiteLocale(Astro.url.pathname)
 const homeHref = localizedPath("/", locale)
-const languageHref = await getLanguageSwitchPath(Astro.url.pathname)
 const ui = getUIStrings(locale)
 const displayName = getDisplayName(locale)
 ---

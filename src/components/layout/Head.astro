@@ -10,9 +10,9 @@ import {
   localizedPath,
   stripLocalePrefix,
 } from "@/lib/i18n"
-import { getTranslatedPath } from "@/lib/translation-routes"
 
 interface Props {
+  hasTranslation: boolean
   title?: string
   description?: string
   image?: string | URL
@@ -29,6 +29,7 @@ interface Props {
 }
 
 const {
+  hasTranslation,
   title,
   description = SITE.description,
   image,
@@ -96,8 +97,7 @@ const siteOrigin = Astro.site || SITE.href
 const unprefixedPath = stripLocalePrefix(Astro.url.pathname)
 const alternateUrl = (target: typeof locale) =>
   new URL(localizedPath(unprefixedPath, target), siteOrigin).toString()
-const translatedPath = await getTranslatedPath(Astro.url.pathname)
-const languageAlternates = translatedPath
+const languageAlternates = hasTranslation
   ? [
       { hreflang: "ja", href: alternateUrl("ja") },
       { hreflang: "en", href: alternateUrl("en") },

@@ -95,6 +95,20 @@ test("search results link directly to the canonical page", async ({
   }
 })
 
+test("removed articles are absent from the blog and return 404", async ({
+  request,
+}) => {
+  const index = await request.get("/blog")
+  expect(index.status()).toBe(200)
+  const html = await index.text()
+
+  for (const slug of ["ddd-clean-architecture", "azure-ai-overview"]) {
+    const path = `/blog/${slug}`
+    expect(html).not.toContain(path)
+    expect((await request.get(path)).status(), path).toBe(404)
+  }
+})
+
 for (const prefix of ["", "/en"]) {
   for (const entry of ["direct", "header"]) {
     test(`search history restores results after back and detail after forward (${prefix || "ja"}, ${entry})`, async ({
@@ -152,7 +166,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           json: { comments: [], nextCursor: null, counts: {}, mine: [] },
         }),
       )
-      await page.goto("/blog/azure-ai-overview")
+      await page.goto("/blog/jigjp-sabera-internship")
       const top = page.locator("back-to-top button")
       const heading = page.locator("prose-content h2").nth(2)
       await heading.scrollIntoViewIfNeeded()

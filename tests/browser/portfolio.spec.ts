@@ -20,8 +20,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         "/experience",
         "/blog/hello",
         "/en/blog/hello",
-        "/blog/azure-ai-overview",
-        "/blog/ddd-clean-architecture",
+        "/blog/jigjp-sabera-internship",
+        "/en/blog/jigjp-sabera-internship",
         "/en/privacy",
       ]) {
         await page.goto(route)
