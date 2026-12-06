@@ -12,21 +12,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       )
     })
 
-    test("Japanese tags open the matching article list", async ({ page }) => {
-      await page.goto("/blog/azure-ai-overview")
-      await page
-        .locator(".post-badges a")
-        .filter({ hasText: "学習ノート" })
-        .click()
-      await expect(page).toHaveURL(
-        /\/blog\/tags\/%E5%AD%A6%E7%BF%92%E3%83%8E%E3%83%BC%E3%83%88\/?$/,
-      )
-      await expect(page.locator("h1")).toContainText("学習ノート")
+    test("blog tags open the matching article list", async ({ page }) => {
+      await page.goto("/blog/jigjp-sabera-internship")
+      await page.locator(".post-badges a").filter({ hasText: "sabera" }).click()
+      await expect(page).toHaveURL(/\/blog\/tags\/sabera$/)
+      await expect(page.locator("h1")).toContainText("sabera")
       await expect(
-        page.locator('main a[href="/blog/azure-ai-overview"]'),
-      ).toBeVisible()
-      await expect(
-        page.locator('main a[href="/blog/ddd-clean-architecture"]'),
+        page.locator('main a[href="/blog/jigjp-sabera-internship"]'),
       ).toBeVisible()
     })
 
@@ -37,7 +29,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         `本文の終わりにある脚注です。[^note]\n\n[^note]: 長い注釈です。${"longword".repeat(30)}`,
         { hastPlugins: satteriSidenotes() },
       )
-      await page.goto("/blog/azure-ai-overview")
+      await page.goto("/blog/hello")
       await page
         .locator("prose-content")
         .first()

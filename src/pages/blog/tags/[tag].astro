@@ -2,12 +2,10 @@
 import type { GetStaticPaths } from "astro"
 
 import BlogTaxonomyPage from "@/components/pages/BlogTaxonomyPage.astro"
-import { getTaxonomyEntries } from "@/lib/blog/taxonomy"
+import { getBlogTaxonomyPaths } from "@/lib/blog/taxonomy"
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const tags = await getTaxonomyEntries("ja", "tag")
-  return tags.map(({ value }) => ({ params: { tag: value } }))
-}
+export const getStaticPaths: GetStaticPaths = () =>
+  getBlogTaxonomyPaths("ja", "tag")
 
 const { tag = "" } = Astro.params
 ---

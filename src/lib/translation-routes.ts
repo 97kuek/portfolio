@@ -1,6 +1,8 @@
 import { getCollection } from "astro:content"
 
-import { SITE } from "@site-config"
+import { getBlogPostPaths } from "@/lib/blog"
+import { getBlogPagePaths } from "@/lib/blog/listing"
+import { getTaxonomyEntries, taxonomyPath } from "@/lib/blog/taxonomy"
 import { getContentSlug } from "@/lib/content-locale"
 import {
   DEFAULT_LOCALE,
@@ -10,8 +12,6 @@ import {
   translatedPathFromAvailable,
   type SiteLocale,
 } from "@/lib/i18n"
-import { getTaxonomyEntries } from "@/lib/blog/taxonomy"
-import { getPostsInLocale } from "@/lib/blog/listing"
 
 const TRANSLATED_STATIC_PATHS = [
   "/",
@@ -34,18 +34,9 @@ const collectAvailablePaths = async (): Promise<Set<string>> => {
     addLocalePath(paths, path, "en")
   }
 
-  const [posts, projects] = await Promise.all([
-    getCollection("blog", (post) => !post.data.draft),
-    getCollection("projects", (project) => !!project.body?.trim()),
-  ])
-
-  for (const post of posts) {
-    addLocalePath(
-      paths,
-      `/blog/${getContentSlug(post.id, post.data)}`,
-      post.data.lang,
-    )
-  }
+  const projects = await getCollection("projects", (project) =>
+    Boolean(project.body?.trim()),
+  )
 
   for (const project of projects) {
     addLocalePath(
@@ -56,17 +47,21 @@ const collectAvailablePaths = async (): Promise<Set<string>> => {
   }
 
   for (const locale of ["ja", "en"] as const) {
-    const localePosts = await getPostsInLocale(locale)
-    const totalPages = Math.ceil(localePosts.length / SITE.blog.postsPerPage)
-    for (let page = 2; page <= totalPages; page += 1) {
-      addLocalePath(paths, `/blog/page/${page}`, locale)
-    }
+    const [posts, pages] = await Promise.all([
+      getBlogPostPaths(locale),
+      getBlogPagePaths(locale),
+    ])
 
-    for (const { value } of await getTaxonomyEntries(locale, "tag")) {
-      addLocalePath(paths, `/blog/tags/${value}`, locale)
+    for (const { params } of posts) {
+      addLocalePath(paths, `/blog/${params.id}`, locale)
     }
-    for (const { value } of await getTaxonomyEntries(locale, "stage")) {
-      addLocalePath(paths, `/blog/stages/${value}`, locale)
+    for (const { params } of pages) {
+      addLocalePath(paths, `/blog/page/${params.page}`, locale)
+    }
+    for (const kind of ["tag", "stage"] as const) {
+      for (const { value } of await getTaxonomyEntries(locale, kind)) {
+        paths.add(normalizePath(taxonomyPath(kind, value, locale)))
+      }
     }
   }
 
@@ -80,18 +75,16 @@ const getAvailablePaths = () => {
   return availablePathsPromise
 }
 
-export const getTranslatedPath = async (
-  pathname: string,
-): Promise<string | null> =>
-  translatedPathFromAvailable(pathname, await getAvailablePaths())
+export const getLanguageLinks = async (pathname: string) => {
+  const translatedPath = translatedPathFromAvailable(
+    pathname,
+    await getAvailablePaths(),
+  )
+  const otherLocale =
+    getSiteLocale(pathname) === DEFAULT_LOCALE ? "en" : DEFAULT_LOCALE
 
-/** A switch stays useful on an untranslated route by returning to that locale's home. */
-export const getLanguageSwitchPath = async (
-  pathname: string,
-): Promise<string> => {
-  const translated = await getTranslatedPath(pathname)
-  if (translated) return translated
-  return getSiteLocale(pathname) === DEFAULT_LOCALE
-    ? localizedPath("/", "en")
-    : localizedPath("/", DEFAULT_LOCALE)
+  return {
+    hasTranslation: translatedPath !== null,
+    languageHref: translatedPath ?? localizedPath("/", otherLocale),
+  }
 }

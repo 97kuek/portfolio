@@ -12,6 +12,7 @@ import Breadcrumbs, {
   type BreadcrumbItem,
 } from "@/components/layout/Breadcrumbs.astro"
 import { getLocaleTag, getSiteLocale } from "@/lib/i18n"
+import { getLanguageLinks } from "@/lib/translation-routes"
 import { getUIStrings } from "@/lib/ui-strings"
 
 interface Props {
@@ -54,11 +55,15 @@ const {
 } = Astro.props
 const locale = getSiteLocale(Astro.url.pathname)
 const ui = getUIStrings(locale)
+const { hasTranslation, languageHref } = await getLanguageLinks(
+  Astro.url.pathname,
+)
 ---
 
 <!doctype html>
 <html lang={getLocaleTag(locale)} dir={SITE.dir}>
   <Head
+    hasTranslation={hasTranslation}
     title={title}
     description={description}
     image={image}
@@ -78,7 +83,7 @@ const ui = getUIStrings(locale)
   <body>
     <a class="skip-link" href="#main-content">{ui.skipToContent}</a>
     <MenuBar>
-      <Header />
+      <Header languageHref={languageHref} />
       {Astro.slots.has("toc-header") && (
           <slot name="toc-header" />
         )}

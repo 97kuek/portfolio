@@ -16,12 +16,12 @@ stage: "seedling"
 
 ## Introduction
 
-From 17 to 28 August I took part in the jig.jp summer internship.
+From 17 to 28 August, I took part in the jig.jp summer internship. Our team of three built
+Hoshishirube (星導), an app for SABERA smart glasses that overlays constellations on the night sky as
+you look up. We won the Audience Award at the final presentations.
 
-The programme puts you in a traditional farmhouse in Fukui for two weeks, where your team builds an
-app for a pair of smart glasses called SABERA.
-
-This is what I took away from those two weeks of living and building together.
+We spent those two weeks living in a traditional farmhouse in Fukui. This is what I took away from
+living and building together.
 
 ![The people I spent those two weeks with](../../assets/photos/jigjp-group-photo.jpg)
 

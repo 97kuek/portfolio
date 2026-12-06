@@ -2,20 +2,10 @@
 import type { GetStaticPaths } from "astro"
 
 import BlogPostPage from "@/components/pages/BlogPostPage.astro"
-import { getAllPostsAndSubposts } from "@/lib/blog"
+import { getBlogPostPaths } from "@/lib/blog"
 import type { Post } from "@/lib/blog/types"
-import { getContentSlug, isContentInLocale } from "@/lib/content-locale"
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const posts = await getAllPostsAndSubposts()
-
-  return posts
-    .filter((post) => isContentInLocale(post.data, "en"))
-    .map((post) => ({
-      params: { id: getContentSlug(post.id, post.data) },
-      props: { post },
-    }))
-}
+export const getStaticPaths: GetStaticPaths = () => getBlogPostPaths("en")
 
 interface Props {
   post: Post

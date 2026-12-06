@@ -1,5 +1,7 @@
 import { getCollection } from "astro:content"
 
+import { getContentSlug, isContentInLocale } from "@/lib/content-locale"
+import type { SiteLocale } from "@/lib/i18n"
 import { SITE } from "@site-config"
 
 import { getSiteAuthor } from "./author"
@@ -24,6 +26,16 @@ const loadBlogData = createBlogDataLoader({
 
 export async function getAllPostsAndSubposts(): Promise<Post[]> {
   return [...(await loadBlogData()).posts]
+}
+
+export async function getBlogPostPaths(locale: SiteLocale) {
+  const { posts } = await loadBlogData()
+  return posts
+    .filter((post) => isContentInLocale(post.data, locale))
+    .map((post) => ({
+      params: { id: getContentSlug(post.id, post.data) },
+      props: { post },
+    }))
 }
 
 export async function getMainPosts(): Promise<Post[]> {

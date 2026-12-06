@@ -29,6 +29,14 @@ export const getTaxonomyEntries = async (
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
 }
 
+export async function getBlogTaxonomyPaths(
+  locale: SiteLocale,
+  kind: TaxonomyKind,
+) {
+  const entries = await getTaxonomyEntries(locale, kind)
+  return entries.map(({ value }) => ({ params: { [kind]: value } }))
+}
+
 export const getPostsByTaxonomy = async (
   locale: SiteLocale,
   kind: TaxonomyKind,
