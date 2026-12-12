@@ -16,7 +16,7 @@ for (const prefix of ["", "/en"]) {
       test("search restores the query and page through back and forward navigation", async ({
         page,
       }) => {
-        await page.goto(`${prefix}/`)
+        await page.goto(prefix || "/")
         await page.locator(`.site-actions a[href="${prefix}/search"]`).click()
         await expect(page).toHaveURL(new RegExp(`${prefix}/search$`))
         await page.evaluate(() => customElements.whenDefined("site-search"))
@@ -142,7 +142,7 @@ for (const prefix of ["", "/en"]) {
   }
 }
 
-test("RSS home and article links stay in the feed's language", async ({
+test("RSS links are canonical and existing article IDs stay stable", async ({
   page,
 }) => {
   for (const prefix of ["", "/en"]) {
@@ -150,16 +150,19 @@ test("RSS home and article links stay in the feed's language", async ({
     expect(response?.ok()).toBe(true)
     const feed = await page.evaluate(() => ({
       home: document.querySelector("channel > link")?.textContent,
-      articles: Array.from(
-        document.querySelectorAll("item > link"),
-        (link) => link.textContent,
-      ),
+      articles: Array.from(document.querySelectorAll("item"), (item) => ({
+        link: item.querySelector("link")?.textContent,
+        guid: item.querySelector("guid")?.textContent,
+      })),
     }))
-    expect(feed.home).toBe(`https://97kuek.pages.dev${prefix}/`)
+    expect(feed.home).toBe(`https://97kuek.pages.dev${prefix || "/"}`)
     expect(feed.articles.length).toBeGreaterThan(0)
-    for (const article of feed.articles)
-      expect(article).toMatch(
-        new RegExp(`^https://97kuek.pages.dev${prefix}/blog/`),
+    for (const { link, guid } of feed.articles) {
+      expect(link?.startsWith(`https://97kuek.pages.dev${prefix}/blog/`)).toBe(
+        true,
       )
+      expect(link?.endsWith("/")).toBe(false)
+      expect(guid).toBe(`${link}/`)
+    }
   }
 })

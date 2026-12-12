@@ -9,12 +9,10 @@ import type {
 export const SITE: SiteConfig = {
   title: "植木 敬太郎",
   description:
-    "早稲田大学で情報通信を学ぶAIエンジニア、植木敬太郎のポートフォリオ。",
+    "植木敬太郎（Keitaro Ueki）のポートフォリオ。早稲田大学で情報通信を学び、neoAIでAIエンジニアとして働いています。WASA Chatなどの制作物、経歴、ブログを掲載しています。",
   href: "https://97kuek.pages.dev/",
   author: "Keitaro Ueki",
   dir: "ltr",
-  defaultPageImage: "/img/social-preview.jpg",
-  defaultPostImage: "/img/social-preview.jpg",
 
   locale: {
     lang: "ja-JP",
@@ -38,7 +36,7 @@ export const SITE: SiteConfig = {
   home: {
     careerHighlightCount: 3,
     projectCount: 3,
-    postCount: 2,
+    postCount: 3,
   },
 
   analytics: {
@@ -57,14 +55,14 @@ export const SITE: SiteConfig = {
 
 export const getSiteDescription = (locale: SiteLocale): string =>
   locale === "en"
-    ? "Portfolio of Keitaro Ueki, an AI engineer studying communications and computer engineering at Waseda University."
+    ? "Keitaro Ueki (植木敬太郎), AI engineering intern at neoAI and Waseda University student. Explore WASA Chat, other projects, my experience and writing."
     : SITE.description
 
 export const PROFILE: ProfileConfig = {
   name: SITE.title,
   othernames: "Keitaro Ueki",
   tagline: "ML Researcher & AI Engineer",
-  taglineJa: "MLリサーチャー&AIエンジニア",
+  taglineJa: "MLリサーチャー・AIエンジニア",
   email: "ueki.keitaro@gmail.com",
   links: {
     github: "https://github.com/97kuek",
@@ -73,8 +71,8 @@ export const PROFILE: ProfileConfig = {
   highlightLinks: ["github"],
   linksPlacement: {
     header: ["github", "instagram", "email"],
-    about: ["github", "instagram", "email"],
-    footer: ["github", "instagram", "email"],
+    about: ["github", "instagram"],
+    footer: ["github", "instagram", "email", "rss"],
   },
 }
 

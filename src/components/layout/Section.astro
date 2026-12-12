@@ -29,7 +29,7 @@ const {
   <section-heading>
     <h2 id={id ? `${id}-heading` : title.toLowerCase()}>{title}</h2>
     {moreLink && (
-        <Link href={moreLink} underline class="section-more">
+        <Link href={moreLink} aria-label={`${title} — ${moreText}`} underline class="section-more">
           {moreText}
         </Link>
       )}
@@ -77,12 +77,13 @@ const {
     border-radius: 1px;
     background: var(--primary);
     opacity: 0.7;
-    transition: inline-size 300ms ease-in-out;
+    transform-origin: left;
+    transition: transform var(--motion-duration) var(--motion-ease);
   }
 
-  .section-block:hover h2::after,
+  section-heading:hover h2::after,
   section-heading:focus-within h2::after {
-    inline-size: 3rem;
+    transform: scaleX(1.5);
   }
 
   .section-more {

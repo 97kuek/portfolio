@@ -1,12 +1,8 @@
 ---
-import type { GetStaticPaths } from "astro"
-
 import BlogPage from "@/components/pages/BlogPage.astro"
-import { getBlogPagePaths } from "@/lib/blog/listing"
+import { getContentPaths } from "@/lib/translation-routes"
 
-export const getStaticPaths: GetStaticPaths = () => getBlogPagePaths("ja")
-
-const { page = "1" } = Astro.params
+export const getStaticPaths = () => getContentPaths("ja", "page")
 ---
 
-<BlogPage page={Number(page)} />
+<BlogPage {...Astro.props} />

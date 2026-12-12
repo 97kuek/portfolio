@@ -5,18 +5,8 @@ import { fileURLToPath } from "node:url"
 import satori from "satori"
 import sharp from "sharp"
 
-import { SITE } from "@site-config"
-
-type RenderPostImageOptions = {
-  title: string
-  description?: string
-  /**
-   * The entry's cover. `fsPath` is where Astro keeps the original on disk;
-   * it is not part of the public `ImageMetadata` type, so it is read
-   * defensively and the card falls back to its plain form without one.
-   */
-  image?: { fsPath?: string }
-}
+import type { APIRoute } from "astro"
+import type { SocialCard } from "./social-card"
 
 /** Text on the plain card, and on one laid over a photograph. */
 const PALETTE = {
@@ -34,6 +24,7 @@ const PALETTE = {
 type SatoriNode = {
   type: string
   props: {
+    id?: string
     style?: Record<string, unknown>
     children?: SatoriChild
   }
@@ -43,7 +34,6 @@ type SatoriChild = SatoriNode | SatoriNode[] | string | null | undefined
 
 const width = 1200
 const height = 630
-const domain = new URL(SITE.href).hostname.replace(/^www\./, "")
 
 function readFont(relativePath: string, sourcePath: string): Buffer {
   const modulePath = fileURLToPath(new URL(relativePath, import.meta.url))
@@ -73,16 +63,6 @@ const japaneseBoldFont = readFont(
   "../assets/og/NotoSansJP-Bold-subset.ttf",
   "src/assets/og/NotoSansJP-Bold-subset.ttf",
 )
-
-/**
- * Where the generated card for an entry lives. Keyed by entry id, which is
- * already unique across languages (`hello` and `hello-en`), so a translation
- * gets its own card without a locale segment in the path.
- */
-export const ogImagePath = (
-  collection: "blog" | "projects",
-  entryId: string,
-): string => `/og/${collection}/${entryId}.png`
 
 /**
  * The cover, cropped to the card and darkened, as a data URI.
@@ -122,10 +102,27 @@ export async function renderPostImage({
   title,
   description,
   image,
-}: RenderPostImageOptions): Promise<Buffer> {
-  const cover = image?.fsPath ? await readCover(image.fsPath) : undefined
+  domain,
+  signature,
+}: SocialCard): Promise<Buffer> {
+  // Astro's proxy returns fsPath through get(), but hides it from the "in" operator.
+  const path = image && Reflect.get(image, "fsPath")
+  const cover = typeof path === "string" ? await readCover(path) : undefined
   const ink = cover ? PALETTE.photo : PALETTE.plain
-  const titleFontSize = title.length <= 60 ? 64 : 52
+  const titleFontSize = signature ? (title.length <= 60 ? 64 : 52) : 84
+  const titleStyle = {
+    color: ink.title,
+    fontSize: titleFontSize,
+    fontWeight: 700,
+    lineHeight: 1.15,
+  }
+  const descriptionStyle = {
+    marginTop: 24,
+    color: ink.body,
+    fontSize: 30,
+    fontWeight: 400,
+    lineHeight: 1.4,
+  }
   const middleChildren: SatoriNode[] = [
     {
       type: "div",
@@ -142,15 +139,7 @@ export async function renderPostImage({
     {
       type: "div",
       props: {
-        style: {
-          maxHeight: titleFontSize * 1.15 * 3,
-          overflow: "hidden",
-          color: ink.title,
-          fontSize: titleFontSize,
-          fontWeight: 700,
-          lineHeight: 1.15,
-          lineClamp: 3,
-        },
+        style: titleStyle,
         children: title,
       },
     },
@@ -160,16 +149,7 @@ export async function renderPostImage({
     middleChildren.push({
       type: "div",
       props: {
-        style: {
-          maxHeight: 30 * 1.4 * 2,
-          marginTop: 24,
-          overflow: "hidden",
-          color: ink.body,
-          fontSize: 30,
-          fontWeight: 400,
-          lineHeight: 1.4,
-          lineClamp: 2,
-        },
+        style: descriptionStyle,
         children: description,
       },
     })
@@ -195,7 +175,7 @@ export async function renderPostImage({
               fontSize: 28,
               fontWeight: 400,
             },
-            children: SITE.title,
+            children: signature,
           },
         },
         {
@@ -204,7 +184,9 @@ export async function renderPostImage({
             style: {
               display: "flex",
               flexDirection: "column",
+              flexShrink: 0,
             },
+            id: "card-text",
             children: middleChildren,
           },
         },
@@ -253,28 +235,49 @@ export async function renderPostImage({
     },
   }
 
-  const svg = await satori(card as never, {
-    width,
-    height,
-    fonts: [
-      { name: "DM Sans", data: regularFont, weight: 400, style: "normal" },
-      { name: "DM Sans", data: boldFont, weight: 700, style: "normal" },
-      {
-        name: "Noto Sans JP",
-        data: japaneseRegularFont,
-        weight: 400,
-        style: "normal",
+  let textHeight = 0
+  const render = () =>
+    satori(card as never, {
+      width,
+      height,
+      onNodeDetected(node) {
+        if (node.props.id === "card-text") textHeight = node.height
       },
-      {
-        name: "Noto Sans JP",
-        data: japaneseBoldFont,
-        weight: 700,
-        style: "normal",
-      },
-    ],
-  })
+      fonts: [
+        { name: "DM Sans", data: regularFont, weight: 400, style: "normal" },
+        { name: "DM Sans", data: boldFont, weight: 700, style: "normal" },
+        {
+          name: "Noto Sans JP",
+          data: japaneseRegularFont,
+          weight: 400,
+          style: "normal",
+        },
+        {
+          name: "Noto Sans JP",
+          data: japaneseBoldFont,
+          weight: 700,
+          style: "normal",
+        },
+      ],
+    })
+
+  // Measure actual line wrapping. Japanese and English can take very different
+  // amounts of space even for titles with the same number of characters.
+  let svg = await render()
+  for (let scale = 0.9; textHeight > 365 && scale >= 0.5; scale -= 0.1) {
+    titleStyle.fontSize = Math.round(titleFontSize * scale)
+    descriptionStyle.fontSize = Math.round(30 * scale)
+    svg = await render()
+  }
 
   return sharp(Buffer.from(svg))
     .png({ compressionLevel: 9, adaptiveFiltering: !!cover })
     .toBuffer()
+}
+
+export const serveCard: APIRoute<SocialCard> = async ({ props }) => {
+  const png = await renderPostImage(props)
+  return new Response(new Uint8Array(png), {
+    headers: { "content-type": "image/png" },
+  })
 }

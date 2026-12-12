@@ -1,160 +1,94 @@
-/* Projects and blog posts are the same kind of thing in a list: a thumbnail, a
-   linked title with a few inline affordances beside it, a description, and one
-   muted line underneath. Both listings share this shape so a reader moving
-   between them is not relearning the layout. */
-
 :root {
-  /* The row breakpoint and thumbnail width are mirrored by CONTENT_THUMB_SIZES
-     in src/lib/layout.ts, which tells the image which candidate to download. */
+  /* Keep in sync with CONTENT_THUMB_SIZES in src/lib/layout.ts. */
   --content-thumb-size: 12rem;
 }
-
 .content-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-m);
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
-
-.content-list > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2xs);
+.content-list > li:not(:last-child) {
   padding-block-end: var(--space-m);
   border-block-end: 1px solid var(--border);
 }
-
-.content-list > li:last-child {
-  padding-block-end: 0;
-  border-block-end: none;
-}
-
-.content-list-date {
-  color: var(--muted-foreground);
-  font-size: var(--step--1);
-}
-
 .content-row {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
-  padding-block: var(--space-2xs);
+  gap: var(--space-xs);
 }
-
-.content-row[hidden] {
-  display: none;
-}
-
 .content-row-body {
   display: flex;
   min-inline-size: 0;
   flex: 1;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3xs);
 }
-
-/* A fixed ratio keeps every row's thumbnail the same shape, so the titles
-   below them stay on one grid however the source images are cropped. */
 .content-row-thumb {
   inline-size: 100%;
-  aspect-ratio: var(--aspect-thumbnail);
+  aspect-ratio: var(--aspect-video);
   flex-shrink: 0;
   border-radius: var(--radius-lg);
   overflow: clip;
-  outline: 1px solid light-dark(oklch(0 0 0 / 10%), oklch(1 0 0 / 10%));
-  outline-offset: -1px;
-}
-
-.content-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3xs) var(--space-xs);
-}
-
-.content-row-title {
+  background: var(--muted);
+  min-block-size: 0;
   position: relative;
-  margin: 0;
+}
+.content-row-thumb .cover {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}
+.content-row-title {
   font-size: var(--step-0);
-  font-weight: var(--font-weight-medium);
-  line-height: calc(var(--leading-offset) + 1em);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.45;
 }
-
-.content-row-aside {
-  display: flex;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+.content-row-title a {
+  --underline-wipe: currentColor;
 }
-
-/* Flex list items, so each pill's box is the item's box. As list items they
-   pick up a text line's leading instead, which drops a badge a pixel below a
-   chip whose tap target makes its own item taller. */
-.content-row-aside > li {
-  display: flex;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  align-items: center;
+/* A single link and tab stop covers the photograph and its caption. */
+.content-row-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
-
-.content-row-aside a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  color: var(--muted-foreground);
-  font-size: var(--step--1);
+.content-row-body :is(.project-links, .post-badges, .post-metadata) a {
+  position: relative;
 }
-
-.content-row-aside a svg {
-  inline-size: 0.875em;
-  block-size: 0.875em;
-}
-
-.content-row-description {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--step--1);
-  line-height: calc(var(--leading-offset) + 1em);
-}
-
+.content-list-date,
 .content-row-meta {
-  margin: 0;
   color: var(--muted-foreground);
   font-size: var(--step--1);
 }
-
+.content-row-description {
+  margin-block-start: var(--space-3xs);
+  font-size: var(--step--1);
+  line-height: 1.75;
+  color: var(--muted-foreground);
+}
 @media (width >= 40rem) {
   .content-row {
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-s);
   }
-
   .content-row-thumb {
     inline-size: var(--content-thumb-size);
+    aspect-ratio: var(--aspect-thumbnail);
   }
 }
-
-@media (any-pointer: coarse) {
-  .content-row-aside a {
-    min-block-size: var(--control-size);
-    padding-inline: var(--space-2xs);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .content-row-thumb img {
+    transition: transform var(--motion-duration-slow) var(--motion-ease);
   }
-}
-
-.content-row-thumb-link {
-  display: block;
-  block-size: 100%;
-}
-
-.content-row-thumb:has(.content-row-thumb-link:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  .content-row:has(.content-row-title a:is(:hover, :focus-visible))
+    .content-row-thumb
+    img {
+    transform: scale(1.035);
+  }
 }

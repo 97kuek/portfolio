@@ -1,13 +1,8 @@
 ---
-import type { GetStaticPaths } from "astro"
-
 import BlogTaxonomyPage from "@/components/pages/BlogTaxonomyPage.astro"
-import { getBlogTaxonomyPaths } from "@/lib/blog/taxonomy"
+import { getContentPaths } from "@/lib/translation-routes"
 
-export const getStaticPaths: GetStaticPaths = () =>
-  getBlogTaxonomyPaths("ja", "stage")
-
-const { stage = "" } = Astro.params
+export const getStaticPaths = () => getContentPaths("ja", "stage")
 ---
 
-<BlogTaxonomyPage kind="stage" value={stage} />
+<BlogTaxonomyPage {...Astro.props} />

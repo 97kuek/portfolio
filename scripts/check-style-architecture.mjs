@@ -3,7 +3,7 @@ import { extname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url))
-const supportedExtensions = new Set([".astro", ".css", ".js", ".ts"])
+const supportedExtensions = new Set([".astro", ".css", ".js", ".ts", ".tsx"])
 const forbiddenPatterns = [
   {
     pattern: /\.style\.display\b/g,

@@ -76,7 +76,7 @@ const { variant = "default", href, class: className, ...rest } = Astro.props
   [data-badge][data-variant="destructive"],
   [data-badge][data-variant="danger"] {
     border-color: color-mix(in oklab, var(--destructive) 45%, transparent);
-    color: var(--destructive);
+    color: light-dark(var(--foreground), var(--destructive));
   }
 
   [data-badge][data-variant="outline"],
@@ -92,12 +92,15 @@ const { variant = "default", href, class: className, ...rest } = Astro.props
 
   [data-badge][data-variant="success"] {
     border-color: color-mix(in oklab, var(--primary) 45%, transparent);
-    color: var(--primary);
+    color: light-dark(var(--foreground), var(--primary));
   }
 
   [data-badge][data-variant="warning"] {
     border-color: color-mix(in oklab, orange 45%, transparent);
-    color: color-mix(in oklab, orange 80%, var(--foreground));
+    color: light-dark(
+      var(--foreground),
+      color-mix(in oklab, orange 80%, var(--foreground))
+    );
   }
 
   [data-badge][data-variant="info"] {

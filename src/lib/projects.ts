@@ -1,116 +1,55 @@
-import { DEFAULT_LOCALE, type SiteLocale } from "@/lib/i18n"
-import { getUIStrings } from "@/lib/ui-strings"
 import { getCollection, type CollectionEntry } from "astro:content"
 
-import { PROJECT_TYPES } from "@/schemas"
-
 import { PROJECT_LINK_TYPES, type ProjectLinkType } from "@icon-config"
+import { createBuildLoader } from "@/lib/build-loader"
+import { isContentInLocale } from "@/lib/content-locale"
+import { hasProjectDetail } from "@/lib/content-routes"
+import { DEFAULT_LOCALE, type SiteLocale } from "@/lib/i18n"
+import { getUIStrings } from "@/lib/ui-strings"
 
 export type Project = CollectionEntry<"projects">
+export { hasProjectDetail }
 
-export const getProjectTypeLabel = (slug: string) =>
-  PROJECT_TYPES.find((type) => type.slug === slug)?.label ?? slug
-
-// ========================================
-// Project Utilities
-// ========================================
+const linkOrder: ProjectLinkType[] = ["code", "doc", "paper", "url", "release"]
 
 export const getProjectLinks = (
-  { code, doc, paper, url, release }: Pick<Project["data"], ProjectLinkType>,
+  data: Pick<Project["data"], ProjectLinkType>,
   locale: SiteLocale = DEFAULT_LOCALE,
 ) => {
   const labels = getUIStrings(locale).projectLinks
-  const linkData = [
-    { type: "code" as const, href: code },
-    { type: "doc" as const, href: doc },
-    { type: "paper" as const, href: paper },
-    { type: "url" as const, href: url },
-    { type: "release" as const, href: release },
-  ]
-
-  return linkData
-    .filter(
-      (link): link is { type: ProjectLinkType; href: string } => !!link.href,
-    )
-    .map((link) => ({
-      type: link.type,
-      href: link.href,
-      icon: PROJECT_LINK_TYPES[link.type].iconName,
-      label: labels[link.type],
-    }))
-}
-
-// ========================================
-// Project Data Management
-// ========================================
-
-/**
- * Sorts projects by priority (highlighted first, then by date).
- *
- * @param projects - Array of projects to sort
- * @returns Sorted array of projects
- */
-function sortProjects(projects: Project[]): Project[] {
-  return projects.sort((a, b) => {
-    // First, prioritize highlighted projects
-    if (a.data.selected && !b.data.selected) return -1
-    if (!a.data.selected && b.data.selected) return 1
-
-    // Then sort by end date (most recent first); ongoing projects rank highest.
-    const ongoingSentinel = new Date(8640000000000000)
-    const endDateA =
-      a.data.toDate ?? (a.data.fromDate ? ongoingSentinel : new Date(0))
-    const endDateB =
-      b.data.toDate ?? (b.data.fromDate ? ongoingSentinel : new Date(0))
-    const endDelta = endDateB.getTime() - endDateA.getTime()
-    if (endDelta !== 0) return endDelta
-
-    // Fall back to start date for consistent ordering among ongoing projects.
-    const startDateA = a.data.fromDate || new Date(0)
-    const startDateB = b.data.fromDate || new Date(0)
-    return startDateB.getTime() - startDateA.getTime()
+  return linkOrder.flatMap((type) => {
+    const href = data[type]
+    if (!href) return []
+    return [
+      {
+        type,
+        href,
+        icon: PROJECT_LINK_TYPES[type].iconName,
+        label: labels[type],
+      },
+    ]
   })
 }
 
-/**
- * Gets all projects with optional filtering at the collection level.
- *
- * @param filter - Optional filter function to apply at collection level
- * @returns Promise resolving to filtered and sorted projects
- */
-export async function getProjects(
-  filter?: (project: Project) => boolean,
-): Promise<Project[]> {
-  // Fetch from collection with optional filtering
-  const projects = filter
-    ? await getCollection("projects", filter)
-    : await getCollection("projects")
+// Ongoing projects precede completed work. Undated projects use the epoch.
+const endTime = ({ fromDate, toDate }: Project["data"]) =>
+  toDate?.getTime() ?? (fromDate ? Number.MAX_SAFE_INTEGER : 0)
 
-  return sortProjects(projects)
+const loadProjects = createBuildLoader(
+  async () =>
+    (await getCollection("projects")).sort(
+      ({ data: a }, { data: b }) =>
+        Number(b.selected) - Number(a.selected) ||
+        endTime(b) - endTime(a) ||
+        (b.fromDate?.getTime() ?? 0) - (a.fromDate?.getTime() ?? 0),
+    ),
+  import.meta.env.PROD,
+)
+
+export async function getProjects(filter?: (project: Project) => boolean) {
+  const projects = await loadProjects()
+  return filter ? projects.filter(filter) : [...projects]
 }
 
-/**
- * Named by time rather than by position in the list. The list runs newest
- * first, so the neighbour at a lower index is the more recent project — and
- * calling that one "prev" is what put the arrows the wrong way round.
- */
-export interface ProjectNavigation {
-  older: Project | null
-  newer: Project | null
-}
-
-export async function getProjectNavigation(
-  currentId: string,
-  filter?: (project: Project) => boolean,
-): Promise<ProjectNavigation> {
-  const projects = await getProjects(
-    (project) => !!project.body?.trim() && (!filter || filter(project)),
-  )
-  const currentIndex = projects.findIndex((p) => p.id === currentId)
-  if (currentIndex === -1) return { older: null, newer: null }
-  return {
-    newer: currentIndex > 0 ? projects[currentIndex - 1] : null,
-    older:
-      currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null,
-  }
-}
+export const getProjectsInLocale = (locale: SiteLocale) =>
+  getProjects((project) => isContentInLocale(project.data, locale))

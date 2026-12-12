@@ -1,5 +1,7 @@
 ---
 import type { AuthorData } from "@/lib/blog/types"
+import { SITE } from "@site-config"
+import { portrait } from "@/components/profile/portrait"
 import Avatar from "@/components/base/Avatar.astro"
 
 interface Props {
@@ -22,7 +24,8 @@ const {
 } = Astro.props
 
 const authorName = displayName || author?.name || author?.id || "Unknown"
-const authorAvatar = author?.avatar || ""
+const authorAvatar =
+  author.name === SITE.author ? portrait : { src: author.avatar || "" }
 
 // Generate fallback text based on style
 const getFallback = (name: string, style: "first-initial" | "all-initials") => {
@@ -40,9 +43,10 @@ const getFallback = (name: string, style: "first-initial" | "all-initials") => {
 ---
 
 <Avatar
-  src={authorAvatar}
+  {...authorAvatar}
   alt={authorName}
   fallback={getFallback(authorName, fallbackStyle)}
   class={className}
+  data-slot={dataSlot}
   {...imageProps}
 />

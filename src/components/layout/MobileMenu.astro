@@ -1,28 +1,21 @@
 ---
-import { NAV_LINKS } from "@site-config"
 import Button from "@/components/base/Button.astro"
 import Dropdown from "@/components/base/Dropdown.astro"
 import Icon from "@/components/base/Icon.astro"
 
-import {
-  getProcessedProfileLinks,
-  getProfileLinkPlacement,
-} from "@/components/profile/helper"
-import ThemeOptions from "./ThemeOptions.astro"
-import { DEFAULT_LOCALE, localizedPath, type SiteLocale } from "@/lib/i18n"
-import { navLabel } from "@/lib/sections"
+import { getProfileLinks } from "@/components/profile/helper"
+import type { SiteLocale } from "@/lib/i18n"
+import type { navigationItems } from "@/lib/sections"
 import { getUIStrings } from "@/lib/ui-strings"
 
 interface Props {
-  locale?: SiteLocale
+  locale: SiteLocale
+  items: ReturnType<typeof navigationItems>
 }
 
-const { locale = DEFAULT_LOCALE } = Astro.props
+const { locale, items } = Astro.props
 const ui = getUIStrings(locale)
-const profileLinks = getProcessedProfileLinks(
-  undefined,
-  getProfileLinkPlacement("header"),
-)
+const profileLinks = getProfileLinks("header", locale)
 ---
 
 <Dropdown align="end" class="mobile-menu-content">
@@ -39,74 +32,28 @@ const profileLinks = getProcessedProfileLinks(
   </Button>
 
   <div>
-    {NAV_LINKS.map((item) => (
-        <a
-          href={localizedPath(item.href, locale)}
-          data-dropdown-item
-          data-nav-link={localizedPath(item.href, locale)}
-        >
-          {navLabel(item.href, item.label, locale)}
-        </a>
-      ))}
+    {items.map(({ href, label, current }) => (
+      <a
+        href={href}
+        aria-current={current}
+        data-dropdown-item
+        data-nav-link={href}
+      >
+        {label}
+      </a>
+    ))}
     {profileLinks.length > 0 && (
       <>
         <hr class="mobile-menu-separator">
-        {profileLinks.map(({ href, label, key }) => (
-          <a href={href} data-dropdown-item>
-            {key === "email" && label === "Email" ? ui.email : label}
+        {profileLinks.map(({ href, label, rel }) => (
+          <a href={href} rel={rel} data-dropdown-item>
+            {label}
           </a>
         ))}
       </>
     )}
-    <hr class="mobile-menu-separator">
-    <ThemeOptions />
   </div>
 </Dropdown>
-
-<script>
-  let navLinks: NodeListOf<Element> | null = null
-  let currentPath = ""
-
-  function updateActiveStates() {
-    const newPath = window.location.pathname
-    if (newPath === currentPath) return
-    currentPath = newPath
-    navLinks ??= document.querySelectorAll("[data-nav-link]")
-
-    requestAnimationFrame(() => {
-      navLinks?.forEach((link) => {
-        const href = link.getAttribute("data-nav-link")
-        if (!href) return
-        const isActive =
-          currentPath === href || (href !== "/" && currentPath.startsWith(href))
-        if (isActive) link.setAttribute("aria-current", "page")
-        else link.removeAttribute("aria-current")
-      })
-    })
-  }
-
-  function closeDropdown() {
-    const dropdown = document.querySelector("[data-dropdown-root]")
-    if (dropdown?.getAttribute("data-state") === "open") {
-      dropdown.dispatchEvent(new CustomEvent("dropdown-close"))
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateActiveStates, {
-      once: true,
-    })
-  } else {
-    updateActiveStates()
-  }
-
-  document.addEventListener("astro:after-swap", () => {
-    navLinks = null
-    currentPath = ""
-    updateActiveStates()
-  })
-  document.addEventListener("astro:before-swap", closeDropdown)
-</script>
 
 <style>
   .mobile-menu-trigger {

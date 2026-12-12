@@ -1,153 +1,33 @@
 ---
 import { ClientRouter } from "astro:transitions"
 
-import { PROFILE, SITE } from "@site-config"
-import { getDisplayName } from "@/components/profile/helper"
-import {
-  DEFAULT_LOCALE,
-  getLocaleTag,
-  getSiteLocale,
-  localizedPath,
-  stripLocalePrefix,
-} from "@/lib/i18n"
+import { SITE } from "@site-config"
+import { getSiteLocale, localizedPath } from "@/lib/i18n"
+import { getPageMetadata, type PageMetadata } from "@/lib/seo"
 
-interface Props {
+interface Props extends PageMetadata {
   hasTranslation: boolean
-  title?: string
-  description?: string
-  image?: string | URL
-  noindex?: boolean
-  type?: "website" | "article" | "profile"
-  schemaType?: "WebSite" | "ProfilePage" | "BlogPosting" | "SoftwareSourceCode"
-  publishedTime?: Date
-  modifiedTime?: Date
-  author?: string
-  tags?: string[]
-  section?: string
-  codeRepository?: string
-  programmingLanguages?: string[]
 }
 
-const {
-  hasTranslation,
-  title,
-  description = SITE.description,
-  image,
-  noindex = false,
-  type = "website",
-  schemaType,
-  publishedTime,
-  modifiedTime,
-  author,
-  tags = [],
-  section,
-  codeRepository,
-  programmingLanguages = [],
-} = Astro.props
+const { noindex, publishedTime, modifiedTime, section, tags = [] } = Astro.props
+const siteOrigin = Astro.site ?? new URL(SITE.href)
 const locale = getSiteLocale(Astro.url.pathname)
-const localizedSiteTitle = getDisplayName(locale)
-const localizedTagline =
-  locale === "en" ? PROFILE.tagline : PROFILE.taglineJa || PROFILE.tagline
+const {
+  title,
+  siteName,
+  type,
+  description,
+  image,
+  canonicalURL,
+  languageAlternates,
+  author,
+  authorURL,
+  profileLinks,
+  ogLocale,
+  ogAlternate,
+  jsonLd,
+} = await getPageMetadata(Astro.props, Astro.url.pathname, siteOrigin)
 
-// SEO title optimization
-const fullTitle = title
-  ? title === localizedSiteTitle
-    ? localizedSiteTitle // Don't duplicate if title is already site title
-    : `${title} - ${localizedSiteTitle} - ${localizedTagline}`
-  : `${localizedSiteTitle} - ${localizedTagline}`
-
-// Trim title to approximately 60 characters for SEO
-const seoTitle =
-  fullTitle.length > 60 ? fullTitle.substring(0, 57) + "..." : fullTitle
-
-const socialImage = (() => {
-  // 1. If no image, use configured page/post preview image
-  if (!image) {
-    return new URL(
-      type === "article" ? SITE.defaultPostImage : SITE.defaultPageImage,
-      Astro.site,
-    )
-  }
-  // 2. If image is already a URL object, use it directly
-  if (image instanceof URL) {
-    return image
-  }
-  // 3. If image is a string
-  if (typeof image === "string") {
-    // Check if it's a remote link (starts with http:// or https://)
-    if (image.startsWith("http")) {
-      return image
-    }
-    // For other strings, prepend Astro.site
-    return new URL(image, Astro.site)
-  }
-})()
-
-// Canonical URL optimization
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  Astro.site || SITE.href,
-).toString()
-
-// JSON-LD structured data for better SEO
-/* Both languages only exist for content pages; claiming a pair for the
-   palette preview or 404 would point search engines at a page that is not a
-   translation of anything. */
-const siteOrigin = Astro.site || SITE.href
-const unprefixedPath = stripLocalePrefix(Astro.url.pathname)
-const alternateUrl = (target: typeof locale) =>
-  new URL(localizedPath(unprefixedPath, target), siteOrigin).toString()
-const languageAlternates = hasTranslation
-  ? [
-      { hreflang: "ja", href: alternateUrl("ja") },
-      { hreflang: "en", href: alternateUrl("en") },
-      { hreflang: "x-default", href: alternateUrl(DEFAULT_LOCALE) },
-    ]
-  : []
-
-const profileUrls = Object.values(PROFILE.links ?? {}).map((link) =>
-  typeof link === "string" ? link : link.href,
-)
-const personData = {
-  "@type": "Person",
-  name: localizedSiteTitle,
-  alternateName: SITE.author,
-  url: new URL(localizedPath("/", locale), siteOrigin).toString(),
-  image: new URL("/web-app-manifest-512x512.png", siteOrigin).toString(),
-  ...(profileUrls.length > 0 && { sameAs: profileUrls }),
-}
-const resolvedSchemaType =
-  schemaType ?? (type === "article" ? "BlogPosting" : "WebSite")
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": resolvedSchemaType,
-  name: seoTitle,
-  description: description,
-  url: canonicalURL,
-  image: socialImage?.toString(),
-  inLanguage: getLocaleTag(locale),
-  author: author ? { ...personData, name: author } : personData,
-  ...(resolvedSchemaType === "ProfilePage" && {
-    mainEntity: personData,
-    about: personData,
-  }),
-  ...(resolvedSchemaType === "BlogPosting" && {
-    headline: title ?? seoTitle,
-    publisher: personData,
-  }),
-  ...(resolvedSchemaType === "SoftwareSourceCode" && {
-    creator: personData,
-    ...(codeRepository && { codeRepository }),
-    ...(programmingLanguages.length > 0 && {
-      programmingLanguage: programmingLanguages,
-    }),
-  }),
-  ...(publishedTime && { datePublished: publishedTime.toISOString() }),
-  ...(modifiedTime && { dateModified: modifiedTime.toISOString() }),
-  ...(resolvedSchemaType === "BlogPosting" &&
-    section && { articleSection: section }),
-  ...(tags.length > 0 && { keywords: tags.join(", ") }),
-}
 /* Cloudflare Web Analytics. Only in a built site: a dev server would report
    every local reload as a visit. The token is public — it is read from the
    page by the beacon itself — so it lives in the site config. */
@@ -163,6 +43,22 @@ const analyticsToken = import.meta.env.PROD
     name="viewport"
     content="width=device-width, initial-scale=1.0, user-scalable=yes"
   >
+  <script is:inline>
+    ;(() => {
+      let theme
+      try {
+        theme = localStorage.getItem("theme")
+      } catch {
+        // Use the system preference when site storage is unavailable.
+      }
+      document.documentElement.dataset.theme =
+        theme === "light" || theme === "dark"
+          ? theme
+          : matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+    })()
+  </script>
   <meta name="generator" content={Astro.generator}>
   {SITE.googleSiteVerification && (
     <meta name="google-site-verification" content={SITE.googleSiteVerification} />
@@ -203,43 +99,40 @@ const analyticsToken = import.meta.env.PROD
     })()
   </script>
 
-  <title>{seoTitle}</title>
+  <title>{title}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={canonicalURL}>
   {languageAlternates.map(({ hreflang, href }) => (
     <link rel="alternate" hreflang={hreflang} href={href} />
   ))}
-  {noindex && <meta name="robots" content="noindex, nofollow" />}
-  {!noindex && <meta name="robots" content="index, follow" />}
+  {profileLinks.map((href) => <link rel="me" href={href} />)}
+  <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"}>
+  <meta name="author" content={author}>
 
-  {author && <meta name="author" content={author} />}
-  {publishedTime && <meta name="article:published_time" content={publishedTime.toISOString()} />}
-  {modifiedTime && <meta name="article:modified_time" content={modifiedTime.toISOString()} />}
-  {section && <meta name="article:section" content={section} />}
-  {tags.length > 0 && <meta name="keywords" content={tags.join(", ")} />}
   <meta property="og:type" content={type}>
-  <meta property="og:site_name" content={localizedSiteTitle}>
-  <meta property="og:title" content={seoTitle}>
+  <meta property="og:site_name" content={siteName}>
+  <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
-  <meta property="og:image" content={socialImage}>
-  <meta property="og:image:alt" content={title || SITE.title}>
+  <meta property="og:image" content={image}>
+  <meta property="og:image:alt" content={title}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content={canonicalURL}>
-  <meta property="og:locale" content={locale === "en" ? "en_US" : "ja_JP"}>
+  <meta property="og:locale" content={ogLocale}>
+  {ogAlternate && <meta property="og:locale:alternate" content={ogAlternate} />}
   {publishedTime && (
       <meta property="article:published_time" content={publishedTime.toISOString()} />
     )}
   {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
-  {author && <meta property="article:author" content={author} />}
+  {type === "article" && authorURL && <meta property="article:author" content={authorURL} />}
   {section && <meta property="article:section" content={section} />}
   {tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={title || SITE.title}>
+  <meta name="twitter:title" content={title}>
   <meta name="twitter:description" content={description}>
-  <meta name="twitter:image" content={socialImage}>
-  <meta name="twitter:image:alt" content={title || SITE.title}>
+  <meta name="twitter:image" content={image}>
+  <meta name="twitter:image:alt" content={title}>
 
   <meta
     name="theme-color"
@@ -257,7 +150,7 @@ const analyticsToken = import.meta.env.PROD
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content={localizedSiteTitle}>
+  <meta name="apple-mobile-web-app-title" content={siteName}>
   <meta
     name="format-detection"
     content="telephone=no,date=no,address=no,email=no,url=no"
@@ -271,7 +164,7 @@ const analyticsToken = import.meta.env.PROD
   <link
     rel="alternate"
     type="application/rss+xml"
-    title={localizedSiteTitle}
+    title={siteName}
     href={new URL(localizedPath("/rss.xml", locale), siteOrigin).toString()}
   >
 
@@ -288,9 +181,5 @@ const analyticsToken = import.meta.env.PROD
 
   <slot />
 
-  <script
-    is:inline
-    type="application/ld+json"
-    set:html={JSON.stringify(structuredData)}
-  />
+  <script is:inline type="application/ld+json" set:html={jsonLd} />
 </head>

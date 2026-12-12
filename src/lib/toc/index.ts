@@ -3,7 +3,6 @@ import type { MarkdownHeading } from "astro"
 import type { TOCHeadingItem } from "./types"
 
 export type { TOCHeadingItem } from "./types"
-export { UnifiedTOCController } from "./scroll"
 
 /** Show the table of contents only when it has at least three headings. */
 export const MIN_TOC_HEADINGS = 3

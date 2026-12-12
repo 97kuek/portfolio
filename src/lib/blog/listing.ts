@@ -1,25 +1,17 @@
-import { getBatchMetadata, getMainPosts } from "@/lib/blog"
+import { getBatchMetadata, getBlogArchive } from "@/lib/blog"
 import type { Post, PostMeta } from "@/lib/blog/types"
-import { getContentLocale, isContentInLocale } from "@/lib/content-locale"
+import { getContentLocale } from "@/lib/content-locale"
+import { blogPageCount } from "@/lib/content-routes"
 import type { SiteLocale } from "@/lib/i18n"
 import { SITE } from "@site-config"
 
 /** Published posts written in one language, newest first. */
-export const getPostsInLocale = async (locale: SiteLocale): Promise<Post[]> =>
-  (await getMainPosts()).filter((post) => isContentInLocale(post.data, locale))
+export const getPostsInLocale = async (locale: SiteLocale): Promise<Post[]> => [
+  ...(await getBlogArchive(locale)).posts,
+]
 
 export const getBlogPageCount = (postCount: number): number =>
-  Math.max(1, Math.ceil(postCount / SITE.blog.postsPerPage))
-
-export async function getBlogPagePaths(locale: SiteLocale) {
-  const posts = await getPostsInLocale(locale)
-  const totalPages = getBlogPageCount(posts.length)
-
-  // The first page is served by the blog index.
-  return Array.from({ length: totalPages - 1 }, (_, index) => ({
-    params: { page: String(index + 2) },
-  }))
-}
+  blogPageCount(postCount, SITE.blog.postsPerPage)
 
 export interface PostWithMeta {
   post: Post

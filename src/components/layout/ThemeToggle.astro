@@ -1,84 +1,66 @@
 ---
 import Button from "@/components/base/Button.astro"
-import Dropdown from "@/components/base/Dropdown.astro"
 import Icon from "@/components/base/Icon.astro"
-
-import ThemeOptions from "./ThemeOptions.astro"
 import { getUIStrings } from "@/lib/ui-strings"
 
 const ui = getUIStrings(Astro.url.pathname)
 ---
 
-<Dropdown align="end" id="theme-dropdown">
-  <Button
-    slot="trigger"
-    variant="ghost"
-    size="square"
-    title={ui.theme}
-    data-dropdown-trigger
-  >
-    <div class="theme-icon-stack" aria-hidden="true">
-      <Icon name="mingcute:sun-line" size="1.5rem" class="theme-icon-light" />
-      <Icon name="mingcute:moon-line" size="1.5rem" class="theme-icon-dark" />
-    </div>
-    <span class="sr-only">{ui.toggleTheme}</span>
-  </Button>
-
-  <div class="theme-menu">
-    <ThemeOptions />
-  </div>
-</Dropdown>
+<Button variant="ghost" size="square" data-theme-toggle>
+  <span class="theme-icon-stack" aria-hidden="true">
+    <Icon name="mingcute:moon-line" size="1.375rem" class="to-dark" />
+    <Icon name="mingcute:sun-line" size="1.375rem" class="to-light" />
+  </span>
+  <span class="sr-only to-dark">{ui.themeDark}</span>
+  <span class="sr-only to-light">{ui.themeLight}</span>
+</Button>
 
 <style>
-  /* Stack both icons in the same grid cell so they size the button identically to a single icon */
   .theme-icon-stack {
     display: grid;
     place-items: center;
   }
-  .theme-icon-light,
-  .theme-icon-dark {
+
+  .theme-icon-stack > :is(.to-light, .to-dark) {
     grid-area: 1 / 1;
     transition:
       transform var(--motion-duration) var(--motion-ease),
-      opacity var(--motion-duration) var(--motion-ease);
-  }
-  .theme-icon-dark {
-    opacity: 0;
-    transform: scale(0.6) rotate(-45deg);
-  }
-  :global([data-theme="dark"]) .theme-icon-light {
-    opacity: 0;
-    transform: scale(0.6) rotate(-45deg);
-  }
-  :global([data-theme="dark"]) .theme-icon-dark {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
+      opacity var(--motion-duration-fast) var(--motion-ease);
   }
 
-  :global(.theme-no-transition *),
-  :global(.theme-no-transition *::before),
-  :global(.theme-no-transition *::after) {
-    transition: none !important;
+  :global(html:not([data-theme="dark"])) .sr-only.to-light,
+  :global([data-theme="dark"]) .sr-only.to-dark {
+    display: none;
+  }
+
+  :global(html:not([data-theme="dark"])) .theme-icon-stack > .to-light,
+  :global([data-theme="dark"]) .theme-icon-stack > .to-dark {
+    opacity: 0;
+    transform: scale(0.7) rotate(-35deg);
   }
 </style>
 
-<script is:inline data-astro-rerun>
-  ;(() => {
-    const stored = localStorage?.getItem("theme") ?? "auto"
-    const preference = ["light", "dark", "auto"].includes(stored)
-      ? stored
-      : "auto"
-    const resolved =
-      preference === "auto"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : preference
-
-    document.documentElement.setAttribute("data-theme", resolved)
-    document.documentElement.classList.add(
-      resolved === "dark" ? "scheme-dark" : "scheme-light",
+<script>
+  document.addEventListener("click", (event) => {
+    if (
+      !(
+        event.target instanceof Element &&
+        event.target.closest("[data-theme-toggle]")
+      )
     )
-    localStorage.setItem("theme", preference)
-  })()
+      return
+    const root = document.documentElement
+    const theme = root.dataset.theme === "dark" ? "light" : "dark"
+    root.dataset.theme = theme
+    try {
+      localStorage.setItem("theme", theme)
+    } catch {
+      // The switch still works when site storage is unavailable.
+    }
+  })
+
+  document.addEventListener("astro:before-swap", (event) => {
+    event.newDocument.documentElement.dataset.theme =
+      document.documentElement.dataset.theme
+  })
 </script>

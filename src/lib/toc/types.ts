@@ -7,9 +7,3 @@ import type { MarkdownHeading } from "astro"
 export interface TOCHeadingItem extends MarkdownHeading {
   href: string
 }
-
-export interface HeadingRegion {
-  id: string
-  start: number
-  end: number
-}

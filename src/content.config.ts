@@ -52,6 +52,7 @@ const blog = defineCollection({
         tags: z.array(z.string()).default([]).transform(getUniqueSlugs),
         authors: z.array(reference("people")).default([]),
         draft: z.boolean().default(false),
+        guideLabel: z.string().trim().min(1).optional(),
         stage: z.enum(["seedling", "budding", "evergreen"]).optional(),
         audience: z.string().max(300).optional(),
       })
@@ -132,6 +133,7 @@ const experience = defineCollection({
     category: z.enum(["work", "research", "education", "teaching"]),
     title: z.string(),
     titleEn: z.string().optional(),
+    yearOfStudy: z.number().int().positive().optional(),
     org: z.string(),
     orgEn: z.string().optional(),
     orgUrl: z.url().optional(),

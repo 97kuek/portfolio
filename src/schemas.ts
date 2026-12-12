@@ -16,8 +16,8 @@ export const SiteConfigSchema = z.object({
   href: z.url(),
   author: z.string(),
   dir: z.enum(["ltr", "rtl"]).default("ltr"),
-  defaultPageImage: z.string(),
-  defaultPostImage: z.string(),
+  defaultPageImage: z.string().optional(),
+  defaultPostImage: z.string().optional(),
 
   /** Locale settings for date time */
   locale: z.object({
@@ -156,12 +156,12 @@ const ProfileLinkPlacementSchema = z.union([z.boolean(), z.array(z.string())])
  * site might drop the header set and keep only the about and footer blocks.
  *
  * Every field is optional — defaults are applied by
- * `getProfileLinkPlacement`, since the config object is consumed directly at
+ * `getProfileLinks`, since the config object is consumed directly at
  * runtime and only parsed for validation in dev.
  */
 export const ProfileLinkPlacementConfigSchema = z
   .object({
-    /** Icon-only links in the site header, beside the home link */
+    /** Profile links in the mobile navigation menu */
     header: ProfileLinkPlacementSchema.optional(),
     /** Links in the about/profile block on the homepage */
     about: ProfileLinkPlacementSchema.optional(),

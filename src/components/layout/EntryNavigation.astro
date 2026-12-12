@@ -1,0 +1,97 @@
+---
+import Icon from "@/components/base/Icon.astro"
+import Link from "@/components/base/Link.astro"
+import { getContentHref } from "@/lib/content-locale"
+import { getSiteLocale } from "@/lib/i18n"
+import { sectionLabel, sectionPath } from "@/lib/sections"
+import { getUIStrings } from "@/lib/ui-strings"
+import type { Post } from "@/lib/blog/types"
+import type { Project } from "@/lib/projects"
+
+interface Props {
+  current: Post | Project
+  entries: Post[] | Project[]
+}
+
+const { current, entries } = Astro.props
+const locale = getSiteLocale(Astro.url.pathname)
+const ui = getUIStrings(locale)
+const section = current.collection
+const blog = section === "blog"
+const index = entries.findIndex((entry) => entry.id === current.id)
+const older = index < 0 ? undefined : entries[index + 1]
+const newer = index < 1 ? undefined : entries[index - 1]
+const destinations = [
+  {
+    entry: older,
+    label: blog ? ui.previousPost : ui.previousProject,
+    icon: "arrow-left",
+  },
+  {
+    entry: newer,
+    label: blog ? ui.nextPost : ui.nextProject,
+    icon: "arrow-right",
+  },
+]
+---
+
+<nav
+  class="entry-navigation"
+  aria-label={sectionLabel(section, locale)}
+  data-pagefind-ignore
+>
+  {destinations.map(({ entry, label, icon }, i) => {
+    if (!older && !newer && i === 1) return null
+    return entry ? (
+      <Link href={getContentHref(section, entry.id, entry.data)} class="adjacent">
+        <Icon name={icon} />
+        <span><small>{label}</small>{entry.data.title}</span>
+      </Link>
+    ) : (
+      <Link href={sectionPath(section, locale)} class="index-link">
+        <Icon name="mingcute:list-check-line" />{sectionLabel(section, locale)}
+      </Link>
+    )
+  })}
+</nav>
+
+<style>
+  .entry-navigation {
+    display: grid;
+    gap: var(--space-m);
+    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--space-m);
+  }
+  .entry-navigation :global(a) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-block-size: var(--control-size);
+    font-size: var(--step--1);
+  }
+  .entry-navigation :global(svg) {
+    flex-shrink: 0;
+  }
+  small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: inherit;
+  }
+  .adjacent:last-child {
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+  .index-link:last-child {
+    justify-content: end;
+  }
+  @media (width >= 40rem) {
+    .entry-navigation {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (width < 40rem) {
+    .entry-navigation {
+      gap: var(--space-2xs);
+    }
+  }
+</style>

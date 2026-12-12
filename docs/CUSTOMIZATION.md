@@ -39,7 +39,6 @@ Static files live in `public/` and are served from the site root.
 - Favicons and app icons: `public/favicon.ico`, `public/favicon.svg`,
   `public/apple-touch-icon.png`, `public/web-app-manifest-*.png`.
 - Web manifest: `public/site.webmanifest`.
-- Social fallback image: `public/img/social-preview.jpg`.
 - Fonts: `public/fonts/`.
 
 If you remove or rename an asset, update paths in `src/site.config.ts`, Markdown
@@ -48,6 +47,10 @@ frontmatter, and any page/component references.
 ## 3. Configure identity, navigation, and metadata
 
 Edit `src/site.config.ts`.
+
+The default social cards use the profile portrait, name and tagline for each
+language. To supply your own fallback images, set `SITE.defaultPageImage` and
+`SITE.defaultPostImage`. Published posts and projects have individual cards.
 
 - `SITE`: title, description, canonical URL, author, default images, locale,
   blog pagination, table-of-contents depth, share actions, favicon, and content
@@ -116,13 +119,11 @@ instead of creating one-off visual systems.
 
 ## 7. Change icons
 
-My Scholar supports three icon paths:
+Use the installed Iconify sets for both components and Markdown directives.
 
 1. Semantic names in `src/icon.config.ts`, such as `blog`, `research`, or
    `arrow-right`.
 2. Direct Iconify names from installed sets, such as `mingcute:github-line`.
-3. Local SVG files in `src/assets/icons/`, referenced by filename without
-   `.svg`.
 
 To add a profile link type, add a key to `PROFILE_ICON_MAP` in
 `src/icon.config.ts`, then use that key in `PROFILE.links`.

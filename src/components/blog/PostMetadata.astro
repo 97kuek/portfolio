@@ -103,20 +103,11 @@ const authorHref = `${localizedPath("/", locale)}#profile`
 <style>
   .post-metadata {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs) var(--space-s);
     color: var(--muted-foreground);
     font-size: var(--step--1);
-  }
-
-  .meta-card {
-    flex-wrap: wrap;
-  }
-
-  .meta-full {
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
   }
 
   post-meta-group,
@@ -128,12 +119,8 @@ const authorHref = `${localizedPath("/", locale)}#profile`
     max-inline-size: 100%;
   }
 
-  .meta-full post-meta-group,
-  .meta-full post-meta-item {
-    justify-content: flex-start;
-  }
-
   post-meta-group {
+    flex-wrap: wrap;
     gap: var(--space-2xs);
   }
 
@@ -146,16 +133,17 @@ const authorHref = `${localizedPath("/", locale)}#profile`
     color: var(--foreground);
   }
 
-  .post-metadata > *:not(:first-child)::before {
-    content: none;
+  @media (width < 40rem) {
+    .meta-full {
+      gap: var(--space-3xs) var(--space-xs);
+    }
+    .meta-full post-meta-group {
+      flex-basis: 100%;
+    }
   }
 
   @media (width >= 40rem) {
-    .meta-full {
-      flex-direction: row;
-    }
-
-    .post-metadata:not(.meta-card) > *:not(:first-child)::before {
+    .meta-full > *:not(:first-child)::before {
       content: "•";
       margin-inline: 0.25rem;
       display: inline-block;

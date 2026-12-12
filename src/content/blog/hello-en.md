@@ -2,14 +2,14 @@
 lang: "en"
 routeSlug: "hello"
 title: "Introduction"
-description: "My portfolio is live. An introduction to who I am, the human-powered aircraft contest I helped run, what I build as an AI engineer, and what I plan to write about here."
+description: "My portfolio is live. An introduction to who I am, my work on the wing team and as project manager at WASA, what I build as an AI engineer, and what I plan to write about here."
 createdAt: 2026-08-29
 draft: false
 tags:
   - "intro"
 authors:
   - "keitaro"
-image: "../../assets/photos/wasa-night.jpg"
+image: "../../assets/photos/hello-cover.png"
 stage: "seedling"
 ---
 
@@ -20,7 +20,7 @@ Hello — I'm Keitaro Ueki.
 I spent a while wondering what the first post here should be, and decided to start with an
 introduction.
 
-- Third-year undergraduate, Department of Communications and Computer Engineering, Waseda University
+- Third-year undergraduate in the 2026 academic year, Department of Communications and Computer Engineering, Waseda University
 - AI engineer (intern)
 - Former birdman
 
@@ -36,11 +36,7 @@ I was a member of WASA, Waseda University's human-powered aircraft club. It has 
 over forty years, and every year the team designs an aircraft from scratch, builds it, and hauls it
 to Lake Biwa.
 
-My own work was not on the aircraft itself: I handled operations, sponsor relations, and outreach.
-Correspondence with sponsors and the competition office, the paperwork, and the records and posts
-that told people outside the club what we were doing. The pilot and the design team are the ones who
-get the aircraft off the ground, but getting them that far takes people who raise the money, hold
-the deadlines, and act as the point of contact with the outside world. That was my side of it.
+I helped build the main wing and tail surfaces as a member of the wing team. I also served as project manager (PM).
 
 What stayed with me is the sense that **engineering alone doesn't fly**. However good the design is,
 the aircraft never takes shape if the materials don't arrive; and if nobody outside can tell what
@@ -84,4 +80,4 @@ I haven't settled on a schedule, but I'll write when I have something to say.
 
 ## Contact
 
-My work and code live on [GitHub](https://github.com/97kuek). Feel free to reach out there.
+You can reach me at the [email address on my profile](/en#profile).

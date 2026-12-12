@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { decorativeIcon } from "./icons.ts"
 import type { ElementContent } from "hast"
 import type { Blockquote } from "mdast"
 import type {} from "mdast-util-to-hast"
@@ -9,26 +7,15 @@ import { h } from "hastscript"
 import { defineMdastPlugin } from "satteri"
 import type { MdastNode, MdastVisitorContext } from "satteri"
 
-const ICONS_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../assets/icons/callouts",
-)
-
-const loadIcon = (name: string) =>
-  readFileSync(join(ICONS_DIR, `${name}.svg`), "utf8")
-    .replace("<svg", '<svg aria-hidden="true"')
-    .replace(/\s+/g, " ")
-    .trim()
-
 const VARIANTS = {
-  note: "info-circle",
-  abstract: "info-circle",
-  tip: "lightbulb",
-  important: "bell",
-  question: "info-circle",
-  warning: "shield-warning",
-  caution: "danger-triangle",
-  quote: "info-circle",
+  note: "info",
+  abstract: "info",
+  tip: "reaction-insight",
+  important: "notification",
+  question: "question",
+  warning: "warning",
+  caution: "error",
+  quote: "info",
 } as const
 
 type CalloutVariant = keyof typeof VARIANTS
@@ -69,11 +56,6 @@ const ALIASES: Record<string, CalloutVariant> = {
 
 const OBSIDIAN_CALLOUT = /^\[!(\w+)\]([+-]?)(?:[ \t]+(\S[^\n]*))?(?:\n|$)/i
 
-const icons: Record<string, string> = {}
-for (const name of [...new Set(Object.values(VARIANTS)), "alt-arrow-down"]) {
-  icons[name] = loadIcon(name)
-}
-
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 const raw = (value: string): ElementContent =>
@@ -98,9 +80,9 @@ const calloutSummary = (variant: CalloutVariant, label: string | null) => {
 
   return toHtml(
     h("summary", [
-      raw(icons[VARIANTS[variant]]),
+      raw(decorativeIcon(VARIANTS[variant])),
       h("span", title),
-      raw(icons["alt-arrow-down"]),
+      raw(decorativeIcon("chevron-down")),
     ]),
     { allowDangerousHtml: true },
   )

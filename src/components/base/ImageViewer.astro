@@ -197,6 +197,23 @@ const ui = getUIStrings(Astro.url.pathname)
   dialog::backdrop {
     background: light-dark(rgb(255 255 255 / 85%), rgb(0 0 0 / 85%));
   }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open]::backdrop {
+      transition: opacity var(--motion-duration-fast) var(--motion-ease);
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    dialog[open] {
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-ease),
+        transform var(--motion-duration) var(--motion-ease);
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.98);
+      }
+    }
+  }
   .viewer-toolbar {
     display: flex;
     flex-wrap: wrap;

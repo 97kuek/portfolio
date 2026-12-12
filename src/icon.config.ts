@@ -41,7 +41,6 @@ export const SEMANTIC_ICONS = {
   home: "mingcute:home-4-line",
   left: "mingcute:left-line",
   menu: "mingcute:menu-line",
-  monitor: "mingcute:computer-line",
   "more-horizontal": "mingcute:more-1-line",
   right: "mingcute:right-line",
   search: "mingcute:search-line",
@@ -63,7 +62,8 @@ export const SEMANTIC_ICONS = {
   info: "mingcute:information-line",
   time: "mingcute:time-line",
   timeline: "mingcute:time-line",
-  warning: "mingcute:alert-triangle-line",
+  notification: "mingcute:notification-line",
+  warning: "mingcute:alert-line",
 }
 
 export const PROFILE_ICON_MAP = {
@@ -72,8 +72,8 @@ export const PROFILE_ICON_MAP = {
   email: { label: "Email", iconName: "mingcute:mail-line" },
   kakaotalk: { label: "Kakao Talk", iconName: "mingcute:kakao-talk-line" },
   line: { label: "Line", iconName: "mingcute:line-app-line" },
-  skype: { label: "Skype", iconName: "mingcute:skype-line" },
-  slack: { label: "Slack", iconName: "mingcute:slack-line" },
+  skype: { label: "Skype", iconName: "mingcute:chat-1-line" },
+  slack: { label: "Slack", iconName: "mingcute:group-2-line" },
   telegram: { label: "Telegram", iconName: "mingcute:telegram-line" },
   wechat: { label: "Wechat", iconName: "mingcute:wechat-line" },
   whatsapp: { label: "WhatsApp", iconName: "mingcute:whatsapp-line" },
@@ -142,9 +142,9 @@ export const PROFILE_ICON_MAP = {
   website: { label: "Website", iconName: "mingcute:globe-2-line" },
 
   // Other
-  buymeacoffee: { label: "Buy me a coffee", iconName: "mingcute:coffee-line" },
+  buymeacoffee: { label: "Buy me a coffee", iconName: "mingcute:teacup-line" },
   cashapp: { label: "Cash App", iconName: "mingcute:currency-dollar-line" },
-  kofi: { label: "Ko-fi", iconName: "mingcute:coffee-line" },
+  kofi: { label: "Ko-fi", iconName: "mingcute:teacup-line" },
   patreon: { label: "Patreon", iconName: "mingcute:heart-line" },
   paypal: { label: "PayPal", iconName: "mingcute:paypal-line" },
   rss: { label: "RSS", iconName: "mingcute:rss-line" },

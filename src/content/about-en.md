@@ -1,3 +1,1 @@
-Third-year undergraduate in the Department of Communications and Computer
-Engineering at Waseda University. I work as an AI engineer at neoAI, an AI
-startup out of the Matsuo Lab at the University of Tokyo.
+I’m a student in Communications and Computer Engineering at Waseda University and an AI engineering intern at [neoAI](/en/experience). I built [WASA Chat](/en/projects/wasa-chat) after struggling to find answers in years of handover notes from our human-powered aircraft club.
