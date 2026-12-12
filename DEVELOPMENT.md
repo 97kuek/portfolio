@@ -217,7 +217,7 @@ failing silently.
 Each published post and project gets a card at `/og/<collection>/<entryId>.png`.
 The localized profile cards live at `/og/profile/ja.png` and `/og/profile/en.png`.
 `src/lib/social-card.ts` derives a URL revision from the copy and cover.
-Bump its layout revision after changing the renderer in `src/lib/og.ts` or
+Bump its layout revision after changing the renderer in `src/lib/og.tsx` or
 updating the fonts.
 
 Japanese titles need Japanese glyphs, so

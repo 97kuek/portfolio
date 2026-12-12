@@ -1,9 +1,9 @@
 ---
-title: "AIのPoCの進め方"
+title: "PoCの進め方"
 description: "帳票の正解率が99%なら、人は何枚の確認を省けるのか。現場での検証方法を考えます。"
 createdAt: 2026-12-12
 draft: false
-guideLabel: "AI導入をPoCで検証する"
+guideLabel: "PoCを設計する"
 routeSlug: "ai-poc"
 tags:
   - "poc"

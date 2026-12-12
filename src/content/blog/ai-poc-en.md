@@ -1,11 +1,11 @@
 ---
 lang: "en"
 routeSlug: "ai-poc"
-title: "How I Approach an AI Proof of Concept"
+title: "How I Approach a Proof of Concept"
 description: "How many forms can people skip reviewing at 99% field accuracy?"
 createdAt: 2026-12-12
 draft: false
-guideLabel: "Plan an AI proof of concept"
+guideLabel: "Plan a proof of concept"
 tags:
   - "poc"
   - "llm"

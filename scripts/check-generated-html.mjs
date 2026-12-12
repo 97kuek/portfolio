@@ -99,16 +99,13 @@ async function checkSocialCard(html, page, relative) {
   }
   const png = await readFile(path.join(distDir, pngPath))
   if (page["@type"] === "ProfilePage") {
-    // The portrait has a dark overlay. The fallback card is light gray.
-    const pixel = await sharp(png)
-      .extract({ left: 0, top: 0, width: 1, height: 1 })
-      .removeAlpha()
-      .raw()
+    // The right half contains the portrait. A missing cover leaves a flat fill.
+    const { channels } = await sharp(png)
+      .extract({ left: 720, top: 0, width: 480, height: 630 })
+      .png()
       .toBuffer()
-    assert.ok(
-      pixel.every((channel) => channel < 160),
-      `${relative}: missing profile cover`,
-    )
+      .then((crop) => sharp(crop).stats())
+    assert.ok(channels[0].stdev > 20, `${relative}: missing profile cover`)
   }
   assert.equal(png.readUInt32BE(16), 1200, `${relative}: card width`)
   assert.equal(png.readUInt32BE(20), 630, `${relative}: card height`)
