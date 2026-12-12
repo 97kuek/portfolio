@@ -1,15 +1,10 @@
-import { readFileSync } from "node:fs"
+import { decorativeIcon } from "../lib/icons.ts"
 import type { ElementContent } from "hast"
 import { toHtml } from "hast-util-to-html"
 import { h } from "hastscript"
 import { defineMdastPlugin } from "satteri"
 
-const chevron = readFileSync(
-  new URL("../assets/icons/callouts/alt-arrow-right.svg", import.meta.url),
-  "utf8",
-)
-  .replace("<svg", '<svg aria-hidden="true"')
-  .trim()
+const chevron = decorativeIcon("chevron-right")
 
 /**
  * Plain collapsible block, closed unless `{open}` is given:

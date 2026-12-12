@@ -10,13 +10,13 @@ tags:
   - "sabera"
 authors:
   - "keitaro"
-image: "../../assets/photos/jigjp-kominka.jpg"
+image: "../../assets/photos/hoshishirube-cover.png"
 stage: "seedling"
 ---
 
 ## Introduction
 
-From 17 to 28 August, I took part in the jig.jp summer internship. Our team of three built
+From 17 to 28 August, I took part in the [jig.jp summer internship](/en/experience#jigjp-sabera-internship). Our team of three built
 Hoshishirube (星導), an app for SABERA smart glasses that overlays constellations on the night sky as
 you look up. We won the Audience Award at the final presentations.
 

@@ -1,0 +1,81 @@
+---
+import { Image } from "astro:assets"
+import { SITE } from "@site-config"
+import { getAllPostsAndSubposts } from "@/lib/blog"
+import { getContentHref } from "@/lib/content-locale"
+import { normalizePath } from "@/lib/i18n"
+import { getProjects, hasProjectDetail } from "@/lib/projects"
+import Icon from "./Icon.astro"
+import Link from "./Link.astro"
+
+interface Props {
+  url: URL
+}
+
+const { url } = Astro.props
+const local = url.origin === new URL(SITE.href).origin
+const path = normalizePath(url.pathname)
+const entries = !local
+  ? []
+  : path.includes("/projects/")
+    ? await getProjects(hasProjectDetail)
+    : await getAllPostsAndSubposts()
+const entry = entries.find(
+  ({ id, collection, data }) => getContentHref(collection, id, data) === path,
+)
+const href =
+  local && !url.pathname.startsWith("//")
+    ? url.pathname + url.search + url.hash
+    : url.href
+---
+
+<Link class="link-card" href={href} data-pagefind-ignore>
+  <span class="card-copy">
+    <strong>{entry?.data.title ?? url.hostname}</strong>
+    <span
+      >{entry?.data.description ?? (url.pathname + url.search + url.hash)}</span
+    >
+  </span>
+  {entry?.data.image
+    ? <Image src={entry.data.image} alt="" width={224} height={144} fit="cover" format="webp" loading="lazy" />
+    : <Icon name={local ? "arrow-right" : "external-link"} />}
+</Link>
+
+<style>
+  :global(prose-content a.link-card) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-block: var(--space-m);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-s);
+    text-decoration: none;
+    transition: border-color var(--motion-duration-fast) var(--motion-ease);
+  }
+  :global(prose-content a.link-card:is(:hover, :focus-visible)) {
+    border-color: currentColor;
+  }
+  .card-copy {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-3xs);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .card-copy > span {
+    color: var(--muted-foreground);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  :global(.link-card img) {
+    flex: none;
+    inline-size: clamp(4rem, 20vw, 7rem);
+    block-size: auto;
+    border-radius: var(--radius-sm);
+  }
+</style>

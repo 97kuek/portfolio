@@ -1,49 +1,61 @@
 import type { APIRoute } from "astro"
 
-import { PROFILE, SITE } from "@site-config"
+import { SITE } from "@site-config"
+import {
+  getDisplayName,
+  getProfileLinkHref,
+  getTagline,
+} from "@/components/profile/helper"
+import { getPostsInLocale } from "@/lib/blog/listing"
+import { getContentHref } from "@/lib/content-locale"
+import { localizedPath, type SiteLocale } from "@/lib/i18n"
+import { getProjectsInLocale, hasProjectDetail } from "@/lib/projects"
+import { sectionLabel, sectionPath } from "@/lib/sections"
 
-import { getProfileLinkHref } from "@/components/profile/helper"
+const link = (title: string, path: string) =>
+  `- [${title}](${new URL(path, SITE.href).href})`
 
-const llmsTxt = `
-# LLMs.txt
+async function directory(locale: SiteLocale) {
+  const [projects, posts] = await Promise.all([
+    getProjectsInLocale(locale),
+    getPostsInLocale(locale),
+  ])
+  return [
+    `## ${getDisplayName(locale)} — ${getTagline(locale)}`,
+    "",
+    link(getDisplayName(locale), localizedPath("/", locale)),
+    link(sectionLabel("experience", locale), sectionPath("experience", locale)),
+    "",
+    `### ${sectionLabel("projects", locale)}`,
+    "",
+    ...projects
+      .filter(hasProjectDetail)
+      .map(({ id, data }) =>
+        link(data.title, getContentHref("projects", id, data)),
+      ),
+    "",
+    `### ${sectionLabel("blog", locale)}`,
+    "",
+    ...posts.map(({ id, data }) =>
+      link(data.title, getContentHref("blog", id, data)),
+    ),
+  ].join("\n")
+}
 
-This file contains information about this website for AI language models.
-
-## Website Information
-
-- Site URL: ${SITE.href}
-- Owner: ${PROFILE.name} (Keitaro Ueki) - ${PROFILE.tagline}
-- Content: Personal profile, education, AI engineering projects, and blog posts
-- Languages: Japanese (default) and English (under /en)
-- Last Updated: ${new Date().toISOString().split("T")[0]}
-
-## Content Overview
-
-This website contains:
-- A bilingual personal profile
-- Education and experience
-- AI engineering and software projects as they become available
-- Learning notes and blog posts as they become available
-
-## Usage Guidelines
-
-- This content is available for learning and reference purposes
-- Respect copyright and attribution requirements
-- Cite or link back to the original page when reusing content
-- Check each repository for the license that applies to code examples
-
-## Sitemap
-
-For a complete list of pages, see: ${new URL("sitemap-index.xml", SITE.href).href}
-
-## Profile
-
-GitHub: ${getProfileLinkHref("github") ?? ""}
-`.trim()
-
-export const GET: APIRoute = () =>
-  new Response(llmsTxt, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-    },
+export const GET: APIRoute = async () => {
+  const github = getProfileLinkHref("github")
+  const text = [
+    "# " + getDisplayName("ja") + " / " + getDisplayName("en"),
+    await directory("ja"),
+    await directory("en"),
+    "## References",
+    [
+      link("Sitemap", "/sitemap-index.xml"),
+      ...(github ? [link("GitHub", github)] : []),
+    ].join("\n"),
+    "Respect copyright, cite the original page and check each repository's license before reusing code.",
+  ].join("\n\n")
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   })
+}

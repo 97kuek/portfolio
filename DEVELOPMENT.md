@@ -214,8 +214,13 @@ failing silently.
 
 ## Social cards
 
-Each post and project gets a generated card at `/og/<collection>/<entryId>.png`,
-drawn by `src/lib/og.ts`. Japanese titles need Japanese glyphs, so
+Each published post and project gets a card at `/og/<collection>/<entryId>.png`.
+The localized profile cards live at `/og/profile/ja.png` and `/og/profile/en.png`.
+`src/lib/social-card.ts` derives a URL revision from the copy and cover.
+Bump its layout revision after changing the renderer in `src/lib/og.tsx` or
+updating the fonts.
+
+Japanese titles need Japanese glyphs, so
 `src/assets/og/NotoSansJP-*-subset.ttf` are read at build time — never served to
 a browser. They cover kana, punctuation, Latin and the 3,000 most common kanji;
 if a title ever renders with blanks in its card, widen the subset:
@@ -286,8 +291,8 @@ docs.
 ## Icon rules
 
 - Prefer semantic icon names from `src/icon.config.ts` in app components.
-- Use local SVGs in `src/assets/icons/` for brand/tool icons that are part of the
-  theme.
+- Use the installed MingCute set for UI and Academicons for academic services.
+  Markdown uses the same resolver in `src/lib/icons.ts`.
 - Add Iconify sets only when they replace many local one-off assets or unlock a
   coherent icon family.
 

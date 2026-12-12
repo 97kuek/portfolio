@@ -3,14 +3,12 @@ import { render } from "astro:content"
 
 import { SITE } from "@site-config"
 import Layout from "@/layouts/Layout.astro"
-import Badge from "@/components/base/Badge.astro"
+import ArticleBody from "@/components/base/ArticleBody.astro"
 import CoverImage from "@/components/base/CoverImage.astro"
-import FormattedDate from "@/components/base/FormattedDate.astro"
-import Icon from "@/components/base/Icon.astro"
-import TaxonomyChip from "@/components/base/TaxonomyChip.astro"
+import PostTaxonomy from "@/components/blog/PostTaxonomy.astro"
 import PostMetadata from "@/components/blog/PostMetadata.astro"
-import PostNavigation from "@/components/blog/PostNavigation.astro"
-import PostRow from "@/components/blog/PostRow.astro"
+import EntryNavigation from "@/components/layout/EntryNavigation.astro"
+import ContentList from "@/components/base/ContentList.astro"
 import ShareActions from "@/components/blog/ShareActions.astro"
 import Comments from "@/components/interactions/Comments.astro"
 import Reactions from "@/components/interactions/Reactions.astro"
@@ -21,18 +19,14 @@ import {
   getRelatedPosts,
   withMetadata,
 } from "@/lib/blog/listing"
-import { getStageVariant, getStageLabel } from "@/lib/blog/stage"
-import { taxonomyPath } from "@/lib/blog/taxonomy"
 import type { Post } from "@/lib/blog/types"
 import { getContentLocale, getContentSlug } from "@/lib/content-locale"
 import { interactionTarget } from "@/lib/interactions"
 import { COVER_SIZES, COVER_WIDTHS } from "@/lib/layout"
-import { ogImagePath } from "@/lib/og"
+import { ogImagePath } from "@/lib/social-card"
 import { sectionCrumb } from "@/lib/sections"
 import { MIN_TOC_HEADINGS, processRawHeadings } from "@/lib/toc"
 import { getUIStrings } from "@/lib/ui-strings"
-
-import "@/styles/content-row.css"
 
 interface Props {
   post: Post
@@ -60,18 +54,12 @@ const relatedPosts = await withMetadata(
 )
 
 const localePosts = await getPostsInLocale(locale)
-const currentIndex = localePosts.findIndex((entry) => entry.id === post.id)
-const newerPost = currentIndex > 0 ? localePosts[currentIndex - 1] : null
-const olderPost =
-  currentIndex >= 0 && currentIndex < localePosts.length - 1
-    ? localePosts[currentIndex + 1]
-    : null
 ---
 
 <Layout
   title={post.data.title}
   description={post.data.description}
-  image={ogImagePath("blog", post.id)}
+  image={ogImagePath(post)}
   type="article"
   schemaType="BlogPosting"
   searchable
@@ -85,22 +73,7 @@ const olderPost =
 
   <article>
     <header class="post-header">
-      {(post.data.stage || post.data.tags.length > 0) && (
-          <div class="post-badges">
-            {post.data.stage && (
-                <Badge
-                  variant={getStageVariant(post.data.stage)}
-                  href={taxonomyPath("stage", post.data.stage, locale)}
-                >
-                  <Icon name={post.data.stage} />
-                  {getStageLabel(post.data.stage, locale)}
-                </Badge>
-              )}
-            {post.data.tags.map((tag) => (
-              <TaxonomyChip label={tag} href={taxonomyPath("tag", tag, locale)} />
-            ))}
-          </div>
-        )}
+      <PostTaxonomy tags={post.data.tags} stage={post.data.stage} />
       <h1 id="post-title">{post.data.title}</h1>
       {post.data.description && (
           <p class="post-description">{post.data.description}</p>
@@ -118,9 +91,7 @@ const olderPost =
       />
     </div>}
 
-    <prose-content>
-      <Content />
-    </prose-content>
+    <ArticleBody><Content /></ArticleBody>
 
     <div data-pagefind-ignore><Reactions target={target} /></div>
 
@@ -137,25 +108,13 @@ const olderPost =
   {relatedPosts.length > 0 && (
       <section class="related-posts" data-pagefind-ignore>
         <h2>{ui.relatedPosts}</h2>
-        <ul class="content-list">
-          {relatedPosts.map(({ post: related, meta }) => (
-            <li>
-              <FormattedDate
-                date={related.data.createdAt}
-                class="content-list-date"
-              />
-              <PostRow metadata={meta} />
-            </li>
-          ))}
-        </ul>
+        <ContentList entries={relatedPosts} preview />
       </section>
     )}
 
   <div data-pagefind-ignore><Comments target={target} /></div>
 
-  <div data-pagefind-ignore>
-    <PostNavigation olderPost={olderPost} newerPost={newerPost} />
-  </div>
+  <EntryNavigation current={post} entries={localePosts} />
 </Layout>
 
 <style>
@@ -201,14 +160,6 @@ const olderPost =
     margin-block-start: var(--space-2xs);
     padding-block-start: var(--space-2xs);
     border-block-start: 1px solid var(--border);
-  }
-
-  .post-badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs);
-    margin-block-end: var(--space-3xs);
   }
 
   .post-cover {

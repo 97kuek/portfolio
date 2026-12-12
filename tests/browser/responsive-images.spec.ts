@@ -98,3 +98,35 @@ for (const deviceScaleFactor of [1, 2]) {
     })
   })
 }
+
+test("the same portrait survives the language switch and appears in the byline", async ({
+  page,
+}) => {
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ json: { comments: [], counts: {}, mine: [] } }),
+  )
+  const avatar = page.locator('[data-slot="profile-avatar"]')
+  const readPortrait = () =>
+    avatar.evaluate(async (image: HTMLImageElement) => {
+      await Promise.all([image.decode(), document.fonts.ready])
+      const { x, y, width, height } = image.getBoundingClientRect()
+      return { url: image.currentSrc, x, y, width, height }
+    })
+  await page.goto("/")
+  const japanese = await readPortrait()
+  await page.locator('[data-language-switch="en"]').click()
+  await expect(page.locator("html")).toHaveAttribute("lang", /^en/)
+  expect(await readPortrait()).toEqual(japanese)
+  const original = new URL(japanese.url).pathname
+    .split("_")
+    .slice(0, -1)
+    .join("_")
+  for (const prefix of ["", "/en"]) {
+    await page.goto(prefix + "/blog/hello")
+    const src = await page
+      .locator(".post-meta-avatar img")
+      .first()
+      .getAttribute("src")
+    expect(src?.startsWith(original + "_")).toBe(true)
+  }
+})

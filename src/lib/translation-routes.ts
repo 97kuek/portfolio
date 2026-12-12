@@ -1,9 +1,8 @@
-import { getCollection } from "astro:content"
-
-import { getBlogPostPaths } from "@/lib/blog"
-import { getBlogPagePaths } from "@/lib/blog/listing"
-import { getTaxonomyEntries, taxonomyPath } from "@/lib/blog/taxonomy"
-import { getContentSlug } from "@/lib/content-locale"
+import { SITE } from "@site-config"
+import { loadBlogData } from "@/lib/blog"
+import { taxonomyPath } from "@/lib/blog/taxonomy"
+import { createBuildLoader } from "@/lib/build-loader"
+import { contentRoutes } from "@/lib/content-routes"
 import {
   DEFAULT_LOCALE,
   getSiteLocale,
@@ -12,68 +11,51 @@ import {
   translatedPathFromAvailable,
   type SiteLocale,
 } from "@/lib/i18n"
+import { getProjects } from "@/lib/projects"
+import { SECTIONS, sectionPath } from "@/lib/sections"
 
-const TRANSLATED_STATIC_PATHS = [
-  "/",
-  "/projects",
-  "/experience",
-  "/blog",
-  "/blog/tags",
-  "/search",
-  "/privacy",
-] as const
+const loadRoutes = createBuildLoader(
+  async () => {
+    const [blog, projects] = await Promise.all([loadBlogData(), getProjects()])
+    const forLocale = (locale: SiteLocale) =>
+      contentRoutes(locale, blog, projects, SITE.blog.postsPerPage)
+    return { ja: forLocale("ja"), en: forLocale("en") }
+  },
+  import.meta.env.PROD,
+)
 
-const addLocalePath = (paths: Set<string>, path: string, locale: SiteLocale) =>
-  paths.add(normalizePath(localizedPath(path, locale)))
+export async function getContentPaths<
+  K extends keyof ReturnType<typeof contentRoutes>,
+>(locale: SiteLocale, kind: K) {
+  return (await loadRoutes())[locale][kind]
+}
 
-const collectAvailablePaths = async (): Promise<Set<string>> => {
-  const paths = new Set<string>()
+const getAvailablePaths = createBuildLoader(
+  async () => {
+    const routes = await loadRoutes()
+    const paths = new Set<string>()
+    const add = (href: string) => paths.add(normalizePath(href))
 
-  for (const path of TRANSLATED_STATIC_PATHS) {
-    addLocalePath(paths, path, "ja")
-    addLocalePath(paths, path, "en")
-  }
+    for (const locale of ["ja", "en"] as const) {
+      const { project, post, page, tag, stage } = routes[locale]
+      add(localizedPath("/", locale))
+      add(localizedPath("/privacy", locale))
+      for (const { path } of Object.values(SECTIONS))
+        add(localizedPath(path, locale))
 
-  const projects = await getCollection("projects", (project) =>
-    Boolean(project.body?.trim()),
-  )
-
-  for (const project of projects) {
-    addLocalePath(
-      paths,
-      `/projects/${getContentSlug(project.id, project.data)}`,
-      project.data.lang,
-    )
-  }
-
-  for (const locale of ["ja", "en"] as const) {
-    const [posts, pages] = await Promise.all([
-      getBlogPostPaths(locale),
-      getBlogPagePaths(locale),
-    ])
-
-    for (const { params } of posts) {
-      addLocalePath(paths, `/blog/${params.id}`, locale)
-    }
-    for (const { params } of pages) {
-      addLocalePath(paths, `/blog/page/${params.page}`, locale)
-    }
-    for (const kind of ["tag", "stage"] as const) {
-      for (const { value } of await getTaxonomyEntries(locale, kind)) {
-        paths.add(normalizePath(taxonomyPath(kind, value, locale)))
+      const blog = sectionPath("blog", locale)
+      const projects = sectionPath("projects", locale)
+      for (const { params } of project) add(`${projects}/${params.id}`)
+      for (const { params } of post) add(`${blog}/${params.id}`)
+      for (const { params } of page) add(`${blog}/page/${params.page}`)
+      for (const { props } of [...tag, ...stage]) {
+        add(taxonomyPath(props.kind, props.value, locale))
       }
     }
-  }
-
-  return paths
-}
-
-let availablePathsPromise: Promise<Set<string>> | undefined
-
-const getAvailablePaths = () => {
-  availablePathsPromise ??= collectAvailablePaths()
-  return availablePathsPromise
-}
+    return paths
+  },
+  import.meta.env.PROD,
+)
 
 export const getLanguageLinks = async (pathname: string) => {
   const translatedPath = translatedPathFromAvailable(

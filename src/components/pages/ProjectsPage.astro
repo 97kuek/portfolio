@@ -3,21 +3,16 @@ import CommonLayout from "@/layouts/CommonLayout.astro"
 import Button from "@/components/base/Button.astro"
 import Icon from "@/components/base/Icon.astro"
 import { getProfileLinkHref } from "@/components/profile/helper"
-import DateRange from "@/components/projects/DateRange.astro"
-import ProjectRow from "@/components/projects/ProjectRow.astro"
-import { isContentInLocale } from "@/lib/content-locale"
+import ContentList from "@/components/base/ContentList.astro"
+
 import { getSiteLocale } from "@/lib/i18n"
 import { sectionCrumb, sectionLabel } from "@/lib/sections"
-import { getProjects } from "@/lib/projects"
-
-import "@/styles/content-row.css"
+import { getProjectsInLocale } from "@/lib/projects"
 
 const locale = getSiteLocale(Astro.url.pathname)
 const isEnglish = locale === "en"
 
-const projects = await getProjects((project) =>
-  isContentInLocale(project.data, locale),
-)
+const projects = await getProjectsInLocale(locale)
 ---
 
 <CommonLayout
@@ -29,21 +24,7 @@ const projects = await getProjects((project) =>
   breadcrumbs={[sectionCrumb("projects", locale, { current: true })]}
 >
   {projects.length > 0 ? (
-      <ul class="content-list">
-        {projects.map((project) => (
-          <li>
-            <DateRange
-              fromDate={project.data.fromDate}
-              toDate={project.data.toDate}
-              locale={isEnglish ? "en-US" : "ja-JP"}
-              presentLabel={isEnglish ? "Present" : "現在"}
-              showIcon
-              class="content-list-date"
-            />
-            <ProjectRow project={project} />
-          </li>
-        ))}
-      </ul>
+      <ContentList entries={projects} />
     ) : (
       <section class="project-empty">
         <Icon name="folder-open" size="2rem" />

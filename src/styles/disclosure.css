@@ -14,11 +14,12 @@
   transition: rotate var(--motion-duration) var(--motion-ease);
 }
 
-[data-disclosure][open] [data-disclosure-chevron] {
+[data-disclosure][open] > summary [data-disclosure-chevron] {
   rotate: 180deg;
 }
 
 [data-disclosure][data-disclosure-rotation="quarter"][open]
+  > summary
   [data-disclosure-chevron] {
   rotate: 90deg;
 }

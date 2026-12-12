@@ -17,3 +17,6 @@ output/
 
 test-results/
 playwright-report/
+
+# Local manuscripts and source images kept outside Astro collections
+/drafts/

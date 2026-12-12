@@ -21,12 +21,12 @@ export const PROSE_IMAGE_SIZES = "(min-width: 44rem) 42rem, calc(100vw - 2rem)"
 /** Candidates rendered for a detail-page cover. */
 export const COVER_WIDTHS = [640, 960, 1280]
 
-/** Twice the largest CSS box for the profile portrait (15rem), for 2x screens. */
+/** Largest portrait candidate, also used by profile metadata. */
 export const PROFILE_AVATAR_WIDTH = 480
 
-/** Mirrors Profile.astro's portrait size, including short viewport layouts. */
+/** Keep in sync with the portrait column in Profile.astro. */
 export const PROFILE_AVATAR_SIZES =
-  "(width >= 40rem) and (height < 30rem) 8rem, (width >= 40rem) 11rem, (height < 40rem) 10rem, clamp(11rem, 29svh, 15rem)"
+  "(min-width: 40rem) 11rem, clamp(8rem, 36vw, 10rem)"
 
 /** Twice the byline avatar's CSS box (1.25rem), rounded up to a sane candidate. */
 export const AUTHOR_AVATAR_WIDTH = 64

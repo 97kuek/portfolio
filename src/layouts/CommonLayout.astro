@@ -1,17 +1,13 @@
 ---
-import Layout from "@/layouts/Layout.astro"
+import Layout, { type Props as LayoutProps } from "@/layouts/Layout.astro"
 import FormattedDate from "@/components/base/FormattedDate.astro"
-import type { BreadcrumbItem } from "@/components/layout/Breadcrumbs.astro"
 
-interface Props {
-  title?: string
-  description?: string
-  modifiedTime?: Date
+interface Props extends LayoutProps {
   prose?: boolean
-  breadcrumbs?: BreadcrumbItem[]
-  searchable?: boolean
-  noindex?: boolean
-  [key: string]: any // Allow any additional props to pass through to Layout
+  frontmatter?: Pick<
+    LayoutProps,
+    "title" | "description" | "modifiedTime" | "breadcrumbs"
+  >
 }
 
 const {
@@ -33,6 +29,7 @@ const resolvedBreadcrumbs = breadcrumbs ?? frontmatter?.breadcrumbs
 <Layout
   title={pageTitle}
   description={pageDescription}
+  modifiedTime={pageModifiedTime}
   breadcrumbs={resolvedBreadcrumbs}
   {...layoutProps}
 >

@@ -243,3 +243,11 @@ input:where([type="button"], [type="reset"], [type="submit"]),
       text-decoration-color, opacity, box-shadow, background-size !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

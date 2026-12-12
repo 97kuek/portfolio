@@ -53,9 +53,10 @@ The application is TypeScript on Next.js App Router and React, with Route Handle
 Prisma for data access, and PostgreSQL (Neon or Docker) as the database. Email goes through Resend,
 tests run on Vitest, and deployment is Vercel plus Neon.
 
-## What I worked on
+## My role
 
-The question I spent the most time on was how to keep the implementation from drifting away from the
-design. The responsibilities settled in the class and sequence diagrams became the module boundaries
-directly, and the rules that matter to the specification — such as matching a reservation by number
-and guest name — are pinned down by tests.
+On our three-person team, I [refactored the booking flow and shared API types](https://github.com/97kuek/HRS/pull/96) and [set up automated testing with Vitest](https://github.com/97kuek/HRS/pull/82).
+
+Guests enter the reservation number and lead guest name for lookup, check-in and cancellation. Maintaining three separate forms would mean changing the same logic in three places. I extracted the shared form logic into a React hook and defined common types for the data exchanged between the UI and the API.
+
+Tests check that the reservation number and lead guest name must match together, so we can verify the rule again after changes to the implementation.

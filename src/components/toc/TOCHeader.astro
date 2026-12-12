@@ -45,8 +45,9 @@ const ui = getUIStrings(Astro.url.pathname)
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
-                stroke-dasharray="62.83"
-                stroke-dashoffset="62.83"
+                pathLength="100"
+                stroke-dasharray="100"
+                stroke-dashoffset="100"
                 transform="rotate(-90 12 12)"
               />
             </svg>
@@ -175,45 +176,3 @@ const ui = getUIStrings(Astro.url.pathname)
     list-style: none;
   }
 </style>
-
-<script>
-  import { SITE } from "@site-config"
-  import { UnifiedTOCController } from "@/lib/toc"
-
-  let controller: UnifiedTOCController | null = null
-
-  function closeHeader() {
-    const detailsElement = document.querySelector<HTMLDetailsElement>(
-      "#mobile-toc-container details",
-    )
-    if (detailsElement) detailsElement.open = false
-  }
-
-  function initController() {
-    const container = document.getElementById("mobile-toc-container")
-    container?.querySelectorAll("a").forEach((link) => {
-      if ((link as HTMLElement).dataset.closeBound === "true") return
-      ;(link as HTMLElement).dataset.closeBound = "true"
-      link.addEventListener("click", closeHeader)
-    })
-
-    controller?.cleanup()
-    controller = new UnifiedTOCController(
-      "#mobile-toc-container",
-      "#mobile-toc-container [data-heading-link]",
-      { isMobile: true, tocMaxDepth: SITE.tocMaxDepth },
-    )
-    controller.init()
-  }
-
-  function cleanupController() {
-    controller?.cleanup()
-    controller = null
-  }
-
-  document.addEventListener("astro:page-load", initController)
-  document.addEventListener("astro:after-swap", initController)
-  document.addEventListener("astro:before-swap", cleanupController)
-  document.addEventListener("astro:before-preparation", closeHeader)
-  document.addEventListener("astro:before-swap", closeHeader)
-</script>

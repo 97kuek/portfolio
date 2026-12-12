@@ -1,27 +1,8 @@
 ---
-import type { GetStaticPaths } from "astro"
-
 import ProjectDetailPage from "@/components/pages/ProjectDetailPage.astro"
-import { getContentSlug, isContentInLocale } from "@/lib/content-locale"
-import { getProjects, type Project } from "@/lib/projects"
+import { getContentPaths } from "@/lib/translation-routes"
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const projects = await getProjects(
-    (project) =>
-      isContentInLocale(project.data, "ja") && !!project.body?.trim(),
-  )
-
-  return projects.map((project) => ({
-    params: { id: getContentSlug(project.id, project.data) },
-    props: { project },
-  }))
-}
-
-interface Props {
-  project: Project
-}
-
-const { project } = Astro.props
+export const getStaticPaths = () => getContentPaths("ja", "project")
 ---
 
-<ProjectDetailPage project={project} />
+<ProjectDetailPage {...Astro.props} />

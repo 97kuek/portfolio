@@ -20,6 +20,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         "/experience",
         "/blog/hello",
         "/en/blog/hello",
+        "/blog/ai-poc",
+        "/en/blog/ai-poc",
         "/blog/jigjp-sabera-internship",
         "/en/blog/jigjp-sabera-internship",
         "/en/privacy",

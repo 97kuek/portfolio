@@ -118,6 +118,15 @@ const ui = getUIStrings(Astro.url.pathname)
 </script>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .copy-button :global(.check-icon:not([hidden])) {
+      transition: transform var(--motion-duration) var(--motion-ease);
+      @starting-style {
+        transform: scale(0.6) rotate(-15deg);
+      }
+    }
+  }
+
   .copy-button {
     display: inline-flex;
     align-items: center;

@@ -1,15 +1,12 @@
 ---
 import CommonLayout from "@/layouts/CommonLayout.astro"
-import FormattedDate from "@/components/base/FormattedDate.astro"
-import PostRow from "@/components/blog/PostRow.astro"
+import ContentList from "@/components/base/ContentList.astro"
 import { getStageConfig, getStageLabel } from "@/lib/blog/stage"
 import type { TaxonomyKind } from "@/lib/blog/taxonomy"
 import { withMetadata } from "@/lib/blog/listing"
 import { getPostsByTaxonomy } from "@/lib/blog/taxonomy"
 import { getSiteLocale } from "@/lib/i18n"
 import { sectionCrumb } from "@/lib/sections"
-
-import "@/styles/content-row.css"
 
 interface Props {
   kind: TaxonomyKind
@@ -54,12 +51,5 @@ const description =
     { label: heading },
   ]}
 >
-  <ul class="content-list">
-    {entries.map(({ post, meta }) => (
-      <li>
-        <FormattedDate date={post.data.createdAt} class="content-list-date" />
-        <PostRow metadata={meta} />
-      </li>
-    ))}
-  </ul>
+  <ContentList entries={entries} />
 </CommonLayout>

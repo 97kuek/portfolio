@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config"
+import react from "@astrojs/react"
 import sitemap from "@astrojs/sitemap"
 import { satteri } from "@astrojs/markdown-satteri"
 import {
@@ -33,6 +34,7 @@ export default defineConfig({
     ],
   },
   integrations: [
+    react(),
     sitemap({
       // The palette is a development reference for the theme's own tokens,
       // not a page anyone should reach from a search result.

@@ -1,0 +1,13 @@
+---
+import LinkCard from "./LinkCard.astro"
+import { splitLinkCards } from "@/lib/link-cards"
+
+const parts = splitLinkCards(await Astro.slots.render("default"))
+---
+
+<prose-content>
+  {parts.map(part => typeof part === "string"
+    ? <Fragment set:html={part} />
+    : <LinkCard url={part} />
+  )}
+</prose-content>

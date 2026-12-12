@@ -1,0 +1,35 @@
+---
+import Badge from "@/components/base/Badge.astro"
+import Icon from "@/components/base/Icon.astro"
+import TaxonomyChip from "@/components/base/TaxonomyChip.astro"
+import { getStageVariant, getStageLabel } from "@/lib/blog/stage"
+import { taxonomyPath } from "@/lib/blog/taxonomy"
+import type { PostMeta } from "@/lib/blog/types"
+import { getSiteLocale } from "@/lib/i18n"
+
+type Props = Pick<PostMeta, "stage" | "tags">
+const { stage, tags } = Astro.props
+const locale = getSiteLocale(Astro.url.pathname)
+---
+
+{(stage || tags.length > 0) && (
+  <div class="post-badges">
+    {stage && (
+      <Badge variant={getStageVariant(stage)} href={taxonomyPath("stage", stage, locale)}>
+        <Icon name={stage} />{getStageLabel(stage, locale)}
+      </Badge>
+    )}
+    {tags.map((tag) => (
+      <TaxonomyChip label={tag} href={taxonomyPath("tag", tag, locale)} />
+    ))}
+  </div>
+)}
+
+<style>
+  .post-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+</style>

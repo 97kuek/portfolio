@@ -1,6 +1,9 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
+import { taxonomyEntries } from "../src/lib/blog/archive.ts"
+import { contentRoutes } from "../src/lib/content-routes.ts"
+import type { Project } from "../src/lib/projects"
 import { createBlogDataLoader } from "../src/lib/blog/data.ts"
 import type { AuthorData, Post } from "../src/lib/blog/types"
 import { calculateWordCountFromHtml } from "../src/lib/blog/word-count.ts"
@@ -204,4 +207,87 @@ void test("word counts retain multilingual fallback when the segmenter cannot in
     ),
     7,
   )
+})
+
+void test("archives index published main posts in their own language, newest first", async () => {
+  const { archives } = await loader([
+    post("one", "2025-01-01", { tags: ["astro", "学習"], stage: "seedling" }),
+    post("two", "2025-01-02", { tags: ["astro"], stage: "seedling" }),
+    post("two/child", "2025-01-03", { tags: ["child"], stage: "budding" }),
+    post("draft", "2025-01-04", { tags: ["secret"], draft: true }),
+    post("one-en", "2025-01-01", { tags: ["astro"], lang: "en" }),
+  ])()
+  assert.deepEqual(taxonomyEntries(archives.ja.tag), [
+    { value: "astro", count: 2 },
+    { value: "学習", count: 1 },
+  ])
+  assert.deepEqual(taxonomyEntries(archives.en.tag), [
+    { value: "astro", count: 1 },
+  ])
+  assert.deepEqual(
+    archives.ja.tag.get("astro")?.map(({ id }) => id),
+    ["two", "one"],
+  )
+  assert.deepEqual(archives.ja.stage.get("seedling"), archives.ja.posts)
+  assert.equal(archives.ja.stage.has("budding"), false)
+  assert.equal(archives.en.stage.size, 0)
+})
+
+void test("dynamic pages share slugs, skip empty project details and paginate per language", async () => {
+  const blog = await loader([
+    post("one", "2025-01-01", { tags: ["学習"], stage: "budding" }),
+    post("one/child", "2025-01-01"),
+    post("one-en", "2025-01-01", { lang: "en", routeSlug: "one" }),
+    post("two", "2025-01-02"),
+    post("draft", "2025-01-03", { draft: true }),
+  ])()
+  const project: Project = {
+    id: "work",
+    collection: "projects",
+    data: {
+      title: "Work",
+      lang: "ja",
+      selected: false,
+      skills: [],
+      types: [],
+      programmingLanguages: [],
+    },
+    body: "About this project",
+  }
+  const projects = [
+    project,
+    { ...project, id: "link-only", body: "  \n " },
+    {
+      ...project,
+      id: "work-en",
+      data: { ...project.data, lang: "en" as const, routeSlug: "work" },
+    },
+  ]
+  const ja = contentRoutes("ja", blog, projects, 1)
+  const en = contentRoutes("en", blog, projects, 1)
+  assert.deepEqual(ja.project, [{ params: { id: "work" }, props: { project } }])
+  assert.deepEqual(en.project, [
+    { params: { id: "work" }, props: { project: projects[2] } },
+  ])
+  assert.deepEqual(
+    ja.post.map(({ params }) => params.id),
+    ["one", "one/child", "two"],
+  )
+  assert.deepEqual(
+    en.post.map(({ params }) => params.id),
+    ["one"],
+  )
+  assert.deepEqual(ja.page, [{ params: { page: "2" }, props: { page: 2 } }])
+  assert.deepEqual(ja.tag, [
+    { params: { tag: "学習" }, props: { kind: "tag", value: "学習" } },
+  ])
+  assert.deepEqual(ja.stage, [
+    {
+      params: { stage: "budding" },
+      props: { kind: "stage", value: "budding" },
+    },
+  ])
+  assert.deepEqual(en.page, [])
+  assert.deepEqual(en.tag, [])
+  assert.deepEqual(en.stage, [])
 })

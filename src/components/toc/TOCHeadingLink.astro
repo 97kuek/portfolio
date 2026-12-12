@@ -28,7 +28,9 @@ const href = "href" in heading ? heading.href : propHref || `#${heading.slug}`
 
 <style>
   .toc-item {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--control-size-compact);
     margin-inline-start: calc(var(--depth-offset, 0) * var(--space-s));
     padding: 0.25rem var(--space-2xs);
     border-radius: var(--radius-sm);

@@ -1,6 +1,7 @@
 ---
 import "@/styles/global.css"
 
+import { fade } from "astro:transitions"
 import { SITE } from "@site-config"
 import ImageViewer from "@/components/base/ImageViewer.astro"
 import BackToTop from "@/components/base/BackToTop.astro"
@@ -10,26 +11,14 @@ import Header from "@/components/layout/Header.astro"
 import MenuBar from "@/components/layout/MenuBar.astro"
 import Breadcrumbs, {
   type BreadcrumbItem,
-} from "@/components/layout/Breadcrumbs.astro"
+} from "@/components/layout/Breadcrumbs"
 import { getLocaleTag, getSiteLocale } from "@/lib/i18n"
+import type { PageMetadata } from "@/lib/seo"
 import { getLanguageLinks } from "@/lib/translation-routes"
 import { getUIStrings } from "@/lib/ui-strings"
 
-interface Props {
+export interface Props extends PageMetadata {
   class?: string
-  title?: string
-  description?: string
-  image?: string | URL
-  noindex?: boolean
-  type?: "website" | "article" | "profile"
-  schemaType?: "WebSite" | "ProfilePage" | "BlogPosting" | "SoftwareSourceCode"
-  publishedTime?: Date
-  modifiedTime?: Date
-  author?: string
-  tags?: string[]
-  section?: string
-  codeRepository?: string
-  programmingLanguages?: string[]
   breadcrumbs?: BreadcrumbItem[]
   /** Marks this page's content as the body the search index should read. */
   searchable?: boolean
@@ -37,21 +26,9 @@ interface Props {
 
 const {
   class: className,
-  title,
-  description,
-  image,
-  noindex,
-  type,
-  schemaType,
-  publishedTime,
-  modifiedTime,
-  author,
-  tags,
-  section,
-  codeRepository,
-  programmingLanguages,
   breadcrumbs,
   searchable = false,
+  ...metadata
 } = Astro.props
 const locale = getSiteLocale(Astro.url.pathname)
 const ui = getUIStrings(locale)
@@ -61,23 +38,12 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
 ---
 
 <!doctype html>
-<html lang={getLocaleTag(locale)} dir={SITE.dir}>
-  <Head
-    hasTranslation={hasTranslation}
-    title={title}
-    description={description}
-    image={image}
-    noindex={noindex}
-    type={type}
-    schemaType={schemaType}
-    publishedTime={publishedTime}
-    modifiedTime={modifiedTime}
-    author={author}
-    tags={tags}
-    section={section}
-    codeRepository={codeRepository}
-    programmingLanguages={programmingLanguages}
-  >
+<html
+  lang={getLocaleTag(locale)}
+  dir={SITE.dir}
+  transition:animate={fade({ duration: "160ms" })}
+>
+  <Head {...metadata} hasTranslation={hasTranslation}>
     <slot name="head" />
   </Head>
   <body>
@@ -91,7 +57,7 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
     {(breadcrumbs || Astro.slots.has("breadcrumb")) && (
         <div class="breadcrumb-region">
           {breadcrumbs ? (
-            <Breadcrumbs items={breadcrumbs} />
+            <Breadcrumbs locale={locale} items={breadcrumbs} />
           ) : (
             <slot name="breadcrumb" />
           )}

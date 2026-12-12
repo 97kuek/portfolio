@@ -23,21 +23,22 @@
     "orgUrl": "https://www.jig.jp/",
     "startDate": "2026-08-17",
     "endDate": "2026-08-28",
-    "description": "スマートグラス「SABERA」向けのアプリを、チーム開発で企画から実装まで担当しました。",
-    "descriptionEn": "Took an app for the SABERA smart glasses from concept to implementation as part of a team.",
+    "description": "3人でスマートグラス「SABERA」向けの星座アプリ「星導」を企画・開発しました。",
+    "descriptionEn": "Our team of three designed and built Hoshishirube, a constellation app for SABERA smart glasses.",
     "relatedLinks": [
       {
         "href": "/blog/jigjp-sabera-internship",
-        "label": "SABERAの開発記事を読む",
-        "labelEn": "Read about the SABERA project"
+        "label": "星導の開発記録を読む（オーディエンス賞受賞）",
+        "labelEn": "Hoshishirube · Audience Award — read the project story"
       }
     ]
   },
   {
-    "id": "waseda-cce-b3",
+    "id": "waseda-cce",
     "category": "education",
-    "title": "学士課程 B3",
-    "titleEn": "Undergraduate, Year 3",
+    "yearOfStudy": 3,
+    "title": "学士課程",
+    "titleEn": "Undergraduate",
     "org": "早稲田大学 基幹理工学部 情報通信学科",
     "orgEn": "Department of Communications and Computer Engineering, Waseda University",
     "orgUrl": "https://www.waseda.jp/fsci/",

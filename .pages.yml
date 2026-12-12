@@ -36,6 +36,10 @@ content:
         type: text
         options:
           maxlength: 200
+      - name: guideLabel
+        label: 目的別リンクの文言
+        type: string
+        description: ブログ一覧の先頭に案内を出す場合だけ入力します。
       - name: draft
         label: 下書き
         type: boolean

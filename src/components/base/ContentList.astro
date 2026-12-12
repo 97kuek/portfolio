@@ -1,0 +1,85 @@
+---
+import CoverImage from "./CoverImage.astro"
+import FormattedDate from "./FormattedDate.astro"
+import Link from "./Link.astro"
+import DateRange from "./DateRange"
+import PostMetadata from "@/components/blog/PostMetadata.astro"
+import PostTaxonomy from "@/components/blog/PostTaxonomy.astro"
+import ProjectLinks from "@/components/projects/ProjectLinks.astro"
+import { getSiteLocale } from "@/lib/i18n"
+import { getUIStrings } from "@/lib/ui-strings"
+import { getContentHref, getContentSlug } from "@/lib/content-locale"
+import { CONTENT_THUMB_SIZES } from "@/lib/layout"
+import { getProjectLinks, hasProjectDetail, type Project } from "@/lib/projects"
+import type { PostWithMeta } from "@/lib/blog/listing"
+import "@/styles/content-row.css"
+
+interface Props {
+  entries: Project[] | PostWithMeta[]
+  /** A section already has a heading. Keep its rows shorter than the full index. */
+  preview?: boolean
+}
+
+const { entries, preview } = Astro.props
+const locale = getSiteLocale(Astro.url.pathname)
+const ui = getUIStrings(locale)
+const Heading = preview ? "h3" : "h2"
+
+const rows = entries.map((entry) => {
+  const { item, meta, project } =
+    "post" in entry
+      ? { item: entry.post, meta: entry.meta, project: undefined }
+      : { item: entry, meta: undefined, project: entry }
+  const links = project ? getProjectLinks(project.data, locale) : []
+  const href =
+    project && !hasProjectDetail(project)
+      ? (links.find((link) => link.type === "url") ?? links[0])?.href
+      : getContentHref(item.collection, item.id, item.data)
+  return { item, meta, project, href, links }
+})
+---
+
+<ul class="content-list">
+  {rows.map(({ item, meta, project, href, links }) => (
+    <li>
+      <article class="content-row">
+        <div class="content-row-thumb">
+          <CoverImage
+            image={item.data.image}
+            seed={getContentSlug(item.id, item.data)}
+            sizes={CONTENT_THUMB_SIZES}
+          />
+        </div>
+        <div class="content-row-body">
+          <Heading class="content-row-title">
+            {project?.data.selected && <span class="sr-only">{ui.featuredProject}</span>}
+            {href ? (
+              <Link href={href} underline data-astro-prefetch>{item.data.title}</Link>
+            ) : item.data.title}
+          </Heading>
+          <div class="content-list-date">
+            {project && (
+              <DateRange
+                fromDate={project.data.fromDate}
+                toDate={project.data.toDate}
+                locale={locale}
+              />
+            )}
+            {meta && <FormattedDate date={meta.createdAt} />}
+          </div>
+          {item.data.description && <p class="content-row-description">{item.data.description}</p>}
+          {project && <ProjectLinks links={links} />}
+          {project && !preview && project.data.skills.length > 0 && (
+            <p class="content-row-meta">{project.data.skills.join(", ")}</p>
+          )}
+          {meta && !preview && (
+            <>
+              <PostTaxonomy tags={meta.tags} stage={meta.stage} />
+              <PostMetadata {...meta} variant="card" showDate={false} class="content-row-meta" />
+            </>
+          )}
+        </div>
+      </article>
+    </li>
+  ))}
+</ul>

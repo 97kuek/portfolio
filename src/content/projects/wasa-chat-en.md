@@ -30,11 +30,12 @@ selected: true
 
 ## Overview
 
-I built a RAG chatbot for the handover at WASA, the human-powered aircraft project I was part of at
-Waseda University.
+I built a RAG chatbot for the handover at [WASA, my human-powered aircraft club at Waseda University](/en/blog/hello).
 
 WASA keeps the build and design knowledge of decades on a handover wiki, and every year of members
 adds another layer to it, until it is hard to read at all.
+
+![Wing ribs lined up along the spar in the WASA workshop](../../assets/photos/wasa-wing.webp)
 
 I wrote WASA Chat after I had left the project, but the question behind it came from my own year on
 the executive team, when the handover material was enormous and difficult to make sense of:

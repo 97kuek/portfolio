@@ -67,3 +67,24 @@ export const navLabel = (
   const section = Object.values(SECTIONS).find((entry) => entry.path === href)
   return section ? section.label[locale] : fallback
 }
+
+/** Resolve destinations once for the wide and compact menus. */
+export function navigationItems(
+  links: readonly { href: string; label: string }[],
+  locale: SiteLocale,
+  pathname: string,
+) {
+  return links.map(({ href, label }) => {
+    const path = localizedPath(href, locale)
+    return {
+      href: path,
+      label: navLabel(href, label, locale),
+      current:
+        pathname === path
+          ? ("page" as const)
+          : pathname.startsWith(`${path}/`)
+            ? ("location" as const)
+            : undefined,
+    }
+  })
+}

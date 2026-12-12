@@ -158,6 +158,18 @@ export function formatDateRange(
     ]
   }
 
+  // Japanese Intl ranges can switch to slashes even when single dates use 年/月.
+  if (locale.split("-")[0] === "ja") {
+    return [
+      {
+        text: formatter.format(fromDate),
+        dateTime: formatDateTimeISO(fromDate),
+      },
+      { text: getDateRangeSeparator(options, locale), isSeparator: true },
+      { text: formatter.format(toDate), dateTime: formatDateTimeISO(toDate) },
+    ]
+  }
+
   const isoBySource: Record<string, string | undefined> = {
     startRange: formatDateTimeISO(fromDate),
     endRange: formatDateTimeISO(toDate),

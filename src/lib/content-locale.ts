@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, localizedPath, type SiteLocale } from "@/lib/i18n"
+import { DEFAULT_LOCALE, localizedPath, type SiteLocale } from "./i18n.ts"
 
 /**
  * Bilingual collections keep one file per language, distinguished by a `lang`

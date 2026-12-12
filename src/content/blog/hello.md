@@ -1,6 +1,6 @@
 ---
 title: "自己紹介"
-description: "ポートフォリオを公開しました。自己紹介と、鳥人間コンテストの運営をしていた話、いまAIエンジニアとして作っているもの、そしてこのブログで何を書いていくかについて。"
+description: "ポートフォリオを公開しました。自己紹介と、WASAで翼班とPMを担当した話、いまAIエンジニアとして作っているもの、そしてこのブログで何を書いていくかについて。"
 createdAt: 2026-08-29
 draft: false
 routeSlug: "hello"
@@ -8,7 +8,7 @@ tags:
   - "intro"
 authors:
   - "keitaro"
-image: "../../assets/photos/wasa-night.jpg"
+image: "../../assets/photos/hello-cover.png"
 stage: "seedling"
 ---
 
@@ -59,4 +59,4 @@ stage: "seedling"
 
 ## 連絡先
 
-なにかあれば、keitaro.ueki@asagi.waseda.jpまで。
+ご連絡は[プロフィールのメールアドレス](/#profile)までお願いします。

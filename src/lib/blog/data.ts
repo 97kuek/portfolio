@@ -1,9 +1,14 @@
+import { createBuildLoader } from "../build-loader.ts"
+import { getContentLocale } from "../content-locale.ts"
+import type { SiteLocale } from "../i18n.ts"
+import { createArchive } from "./archive.ts"
 import type { AuthorData, Post, PostMeta } from "./types"
 import { calculateWordCountFromHtml } from "./word-count.ts"
 
-interface BlogData {
+export interface BlogData {
   posts: Post[]
   mainPosts: Post[]
+  archives: Record<SiteLocale, ReturnType<typeof createArchive>>
   subpostsByParent: Map<string, Post[]>
   metadata: Map<string, PostMeta>
 }
@@ -20,9 +25,7 @@ interface BlogDataSource {
 export function createBlogDataLoader(
   source: BlogDataSource,
 ): () => Promise<BlogData> {
-  let cached: Promise<BlogData> | undefined
-
-  async function load(): Promise<BlogData> {
+  return createBuildLoader(async () => {
     const [entries, people] = await Promise.all([
       source.loadPosts(),
       source.loadAuthors(),
@@ -86,12 +89,13 @@ export function createBlogDataLoader(
         authors: authors.length ? authors : [source.siteAuthor],
       })
     }
-    return { posts, mainPosts, subpostsByParent, metadata }
-  }
-
-  return () => {
-    if (!source.cache) return load()
-    cached ??= load()
-    return cached
-  }
+    const localized = Map.groupBy(mainPosts, (post) =>
+      getContentLocale(post.data),
+    )
+    const archives = {
+      ja: createArchive(localized.get("ja") ?? []),
+      en: createArchive(localized.get("en") ?? []),
+    }
+    return { posts, mainPosts, subpostsByParent, metadata, archives }
+  }, source.cache)
 }

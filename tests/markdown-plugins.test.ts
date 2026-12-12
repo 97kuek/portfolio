@@ -1,9 +1,16 @@
+import { splitLinkCards } from "../src/lib/link-cards.ts"
 import assert from "node:assert/strict"
 import test from "node:test"
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri"
 import { defineHastPlugin, markdownToHtml } from "satteri"
 
 import { calloutDirective } from "../src/lib/callout.ts"
+import { resolveIcon } from "../src/lib/icons.ts"
+import {
+  PROFILE_ICON_MAP,
+  PROJECT_LINK_TYPES,
+  SEMANTIC_ICONS,
+} from "../src/icon.config.ts"
 import { collapseCjkLineBreaks } from "../src/plugins/satteri-cjk-line-breaks.ts"
 import { imageFigures } from "../src/plugins/satteri-image-figures.ts"
 import { youtubeEmbed } from "../src/plugins/satteri-youtube.ts"
@@ -14,6 +21,15 @@ import { headingNamespace } from "../src/lib/heading-namespace.ts"
 import { temmlMath } from "../src/lib/math.ts"
 import { normalizeHeadings } from "../src/plugins/satteri-normalize-headings.ts"
 import { satteriSidenotes } from "../src/plugins/satteri-sidenotes.ts"
+
+void test("all configured icons resolve from the installed sets", () => {
+  const icons = [
+    ...Object.keys(SEMANTIC_ICONS),
+    ...Object.values(PROFILE_ICON_MAP).map(({ iconName }) => iconName),
+    ...Object.values(PROJECT_LINK_TYPES).map(({ iconName }) => iconName),
+  ]
+  for (const name of icons) assert.ok(resolveIcon(name).body, name)
+})
 
 void test("sidenote state resets between documents", async () => {
   const hastPlugins = satteriSidenotes()
@@ -276,7 +292,10 @@ void test("a toggle directive becomes a closed details with its label as summary
     html,
     /^<details data-toggle="" data-disclosure="" data-disclosure-rotation="quarter"><summary>/,
   )
-  assert.match(html, /<span data-disclosure-chevron=""><svg aria-hidden="true"/)
+  assert.match(
+    html,
+    /<span data-disclosure-chevron=""><svg\b[^>]*\baria-hidden="true"/,
+  )
   assert.match(html, /<span>実験の詳細ログ<\/span><\/summary>/)
   assert.match(html, /<li>二つ目<\/li>/)
 })
@@ -290,4 +309,27 @@ void test("a toggle opens with the open attribute and requires a summary", () =>
 
   assert.match(html, /data-disclosure-rotation="quarter" open>/)
   assert.throws(() => markdownToHtml(":::toggle\nBody.\n:::", options))
+})
+
+void test("only a standalone bare web URL becomes a link card", () => {
+  const { html } = markdownToHtml(
+    [
+      "https://example.com/path?a=1&b=2#part",
+      "https://97kuek.pages.dev/blog/hello",
+      "[read more](https://example.org)",
+      "see https://example.com",
+      "`https://example.com`",
+    ].join("\n\n"),
+    { hastPlugins: [externalLinks] },
+  )
+  const parts = splitLinkCards(html)
+  assert.deepEqual(
+    parts.filter((part) => part instanceof URL).map((url) => url.href),
+    [
+      "https://example.com/path?a=1&b=2#part",
+      "https://97kuek.pages.dev/blog/hello",
+    ],
+  )
+  assert.match(parts.join(""), /read more/)
+  assert.match(parts.join(""), /<code>https:\/\/example.com<\/code>/)
 })
