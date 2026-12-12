@@ -200,7 +200,11 @@ for (const prefix of ["", "/en"]) {
   const actions = blog.match(
     /<div class="feed-actions"[^>]*>([\s\S]*?)<\/div>/,
   )?.[1]
-  for (const path of ["/blog/tags", "/blog/ai-poc"]) {
+  for (const path of [
+    "/blog/tags",
+    "/blog/ai-poc",
+    "/blog/prompt-engineering",
+  ]) {
     assert.ok(
       actions?.includes(`href="${prefix}${path}"`),
       "Missing blog shortcut: " + prefix + path,
@@ -257,6 +261,7 @@ for (const prefix of ["", "/en"]) {
   for (const [slug, expectedType] of [
     ["/blog/hello", "BlogPosting"],
     ["/blog/ai-poc", "BlogPosting"],
+    ["/blog/prompt-engineering", "BlogPosting"],
     ["/blog/jigjp-sabera-internship", "BlogPosting"],
     ["/projects/wasa-chat", "SoftwareSourceCode"],
   ]) {

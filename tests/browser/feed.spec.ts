@@ -39,8 +39,10 @@ test("the blog, footer and feed reader use the same localized subscription URL",
 })
 
 for (const [prefix, slug, query] of [
-  ["", "ai-poc", "帳票"],
-  ["/en", "ai-poc", "forms"],
+  ["", "ai-poc", "ヒアリング"],
+  ["", "prompt-engineering", "ベースライン"],
+  ["/en", "prompt-engineering", "baseline"],
+  ["/en", "ai-poc", "interviews"],
 ]) {
   test(`the ${slug} article is discoverable in ${prefix || "ja"}`, async ({
     page,
@@ -54,5 +56,27 @@ for (const [prefix, slug, query] of [
     expect(feed).toContain(`<link>https://97kuek.pages.dev${article}`)
     await page.goto(`${prefix}/search?q=${encodeURIComponent(query)}`)
     await expect(page.locator(`.search-result h2 ${link}`)).toBeVisible()
+  })
+}
+
+for (const prefix of ["", "/en"]) {
+  test(`link cards connect the two engineering articles (${prefix || "ja"})`, async ({
+    page,
+  }) => {
+    await page.route("**/api/**", (route) =>
+      route.fulfill({ json: { comments: [], counts: {}, mine: [] } }),
+    )
+    await page.goto(prefix + "/blog/ai-poc")
+    for (const slug of ["prompt-engineering", "ai-poc"]) {
+      const path = prefix + "/blog/" + slug
+      const card = page.locator(
+        'prose-content a.link-card[href="' + path + '"]',
+      )
+      await expect(card).toBeVisible()
+      await expect(card.locator("img")).toHaveAttribute("loading", "lazy")
+      const title = await card.locator("strong").innerText()
+      await card.click()
+      await expect(page.locator("h1")).toHaveText(title)
+    }
   })
 }

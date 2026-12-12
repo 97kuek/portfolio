@@ -65,7 +65,13 @@ export async function renderPostImage({
   // caption on a gradient at the bottom so the illustration stays visible.
   const profile = !signature
   const overlay = cover && !profile
-  const titleSize = profile ? 76 : 56
+  // Fit short titles on a single line, including mixed Latin and CJK text.
+  const ems = Array.from(title).reduce(
+    (sum, ch) => sum + (/^[\x20-\x7e]$/.test(ch) ? 0.54 : 1),
+    0,
+  )
+  const fit = Math.floor((width - 128) / ems)
+  const titleSize = profile ? 76 : fit >= 44 ? Math.min(fit, 56) : 56
   let textHeight = 0
   const render = (size: number) =>
     satori(

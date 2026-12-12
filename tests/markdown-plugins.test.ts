@@ -1,3 +1,4 @@
+import { splitLinkCards } from "../src/lib/link-cards.ts"
 import assert from "node:assert/strict"
 import test from "node:test"
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri"
@@ -308,4 +309,27 @@ void test("a toggle opens with the open attribute and requires a summary", () =>
 
   assert.match(html, /data-disclosure-rotation="quarter" open>/)
   assert.throws(() => markdownToHtml(":::toggle\nBody.\n:::", options))
+})
+
+void test("only a standalone bare web URL becomes a link card", () => {
+  const { html } = markdownToHtml(
+    [
+      "https://example.com/path?a=1&b=2#part",
+      "https://97kuek.pages.dev/blog/hello",
+      "[read more](https://example.org)",
+      "see https://example.com",
+      "`https://example.com`",
+    ].join("\n\n"),
+    { hastPlugins: [externalLinks] },
+  )
+  const parts = splitLinkCards(html)
+  assert.deepEqual(
+    parts.filter((part) => part instanceof URL).map((url) => url.href),
+    [
+      "https://example.com/path?a=1&b=2#part",
+      "https://97kuek.pages.dev/blog/hello",
+    ],
+  )
+  assert.match(parts.join(""), /read more/)
+  assert.match(parts.join(""), /<code>https:\/\/example.com<\/code>/)
 })

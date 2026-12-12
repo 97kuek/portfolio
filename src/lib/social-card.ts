@@ -38,7 +38,7 @@ export const entryCardPaths = (entries: Entry[]) =>
 // Bump the layout revision when the renderer or its fonts change.
 function cardURL(path: string, { image, ...text }: SocialCard) {
   const version = createHash("sha256")
-    .update(JSON.stringify([3, text, image?.src]))
+    .update(JSON.stringify([4, text, image?.src]))
     .digest("hex")
     .slice(0, 12)
   return `/og/${path}.png?v=${version}`

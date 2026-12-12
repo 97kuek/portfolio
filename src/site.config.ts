@@ -66,12 +66,14 @@ export const PROFILE: ProfileConfig = {
   email: "ueki.keitaro@gmail.com",
   links: {
     github: "https://github.com/97kuek",
+    linkedin:
+      "https://www.linkedin.com/in/%E6%95%AC%E5%A4%AA%E9%83%8E-%E6%A4%8D%E6%9C%A8-5090a140a/",
     instagram: "https://www.instagram.com/97kuek_/",
   },
   highlightLinks: ["github"],
   linksPlacement: {
     header: ["github", "instagram", "email"],
-    about: ["github", "instagram"],
+    about: ["github", "linkedin", "instagram"],
     footer: ["github", "instagram", "email", "rss"],
   },
 }

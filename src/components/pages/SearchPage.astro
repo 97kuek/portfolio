@@ -16,7 +16,7 @@ const aliases = [
   ...names,
   ...names.flatMap((name) => name.split(/\s+/)),
   ...identityURLs.map((href) =>
-    new URL(href).pathname.split("/").filter(Boolean).at(-1),
+    decodeURI(new URL(href).pathname).split("/").filter(Boolean).at(-1),
   ),
 ].filter(Boolean)
 ---

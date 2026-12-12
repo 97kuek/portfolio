@@ -3,6 +3,7 @@ import { render } from "astro:content"
 
 import { SITE } from "@site-config"
 import Layout from "@/layouts/Layout.astro"
+import ArticleBody from "@/components/base/ArticleBody.astro"
 import CoverImage from "@/components/base/CoverImage.astro"
 import PostTaxonomy from "@/components/blog/PostTaxonomy.astro"
 import PostMetadata from "@/components/blog/PostMetadata.astro"
@@ -90,9 +91,7 @@ const localePosts = await getPostsInLocale(locale)
       />
     </div>}
 
-    <prose-content>
-      <Content />
-    </prose-content>
+    <ArticleBody><Content /></ArticleBody>
 
     <div data-pagefind-ignore><Reactions target={target} /></div>
 

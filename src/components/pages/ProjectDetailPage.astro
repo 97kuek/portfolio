@@ -3,6 +3,7 @@ import { render } from "astro:content"
 
 import { SITE } from "@site-config"
 import CommonLayout from "@/layouts/CommonLayout.astro"
+import ArticleBody from "@/components/base/ArticleBody.astro"
 import CoverImage from "@/components/base/CoverImage.astro"
 import Comments from "@/components/interactions/Comments.astro"
 import Reactions from "@/components/interactions/Reactions.astro"
@@ -77,9 +78,7 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
     />
   </div>}
 
-  <prose-content>
-    <Content />
-  </prose-content>
+  <ArticleBody><Content /></ArticleBody>
 
   {skills.length > 0 && (
       <section class="project-skills">

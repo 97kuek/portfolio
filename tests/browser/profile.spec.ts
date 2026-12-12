@@ -23,7 +23,12 @@ for (const prefix of ["", "/en"]) {
     await expect(page.locator("#profile")).toContainText("Keitaro Ueki")
     await expect(page.locator("#profile")).toContainText("植木 敬太郎")
     await expect(page.locator('#profile a[href^="mailto:"]')).toHaveCount(1)
-    await expect(page.locator('#profile a[rel~="me"]')).toHaveCount(2)
+    await expect(page.locator('#profile a[rel~="me"]')).toHaveCount(3)
+    await expect(
+      page.locator(
+        '#profile a[href^="https://www.linkedin.com/in/"][rel~="me"]',
+      ),
+    ).toBeVisible()
     const firstProject = page.locator("#projects .content-row").first()
     const image = firstProject.locator(".content-row-thumb")
     // The title link covers the thumbnail, the first child of the row.

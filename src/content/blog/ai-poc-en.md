@@ -1,9 +1,10 @@
 ---
 lang: "en"
 routeSlug: "ai-poc"
-title: "How I Approach a Proof of Concept"
-description: "How many forms can people skip reviewing at 99% field accuracy?"
+title: "What AI Engineers Should Consider During a PoC"
+description: "Why I spend so much time learning how people work during a proof of concept, and how that shapes the decision to proceed."
 createdAt: 2026-12-12
+updatedAt: 2026-12-13
 draft: false
 guideLabel: "Plan a proof of concept"
 tags:
@@ -15,73 +16,72 @@ image: "../../assets/photos/ai-poc.png"
 stage: "evergreen"
 ---
 
-Suppose a model extracts ten fields from each of 100 forms. It gets 990 of the 1,000 fields right. That's 99% accuracy.
+Looking back at the proofs of concept I've worked on as an AI engineer, the projects that went on to the next phase tended to be the ones where we spent a lot of time asking people about their day-to-day work.
 
-How many forms can the operator skip opening tomorrow? I can’t tell from that result.
+Why spend so much of a technical feasibility study on interviews? For me, the answer goes back to what we promised the client in the proposal.
 
-If all ten errors are on one form, only one needs correction. Spread them across ten forms and ten need correction. Unless the operator can tell which forms contain mistakes, they still have to check all 100.
+## What the proposal promises and what the PoC has to establish
 
-The hard part of an AI proof of concept is **asking a question that will let the team make a decision at the end**. Here I’ll use a request to cut data entry time. All numbers are illustrative.
+Early conversations with a client often reach well into the future. How many hours could the team save each month? What could they do with that time?
 
-## Bring a hypothesis to the interview
+The projects I've worked on have broadly followed this sequence.
 
-My first hypothesis is that an AI draft will save typing time. I ask the person doing the work to process two forms in front of me, an ordinary one and a recent one that took extra effort.
+**Proposal → Proof of concept (PoC) → Requirements → Design → Development → Operations**
 
-- What starts the job? Which registration step marks the end?
-- Why did you open another screen? What were you comparing?
-- When you can't decide, who do you ask and what do you ask them?
-- If someone finds an error later, how much work do you repeat?
+During the PoC, I want to establish the conditions under which the change we proposed is possible. My first question is **what would the client need to know to start defining requirements?**
 
-If typing takes 30 seconds and comparing the form with a purchase order takes three minutes, perfect transcription saves at most 30 seconds. I’d also test opening the matching purchase order and putting the disputed fields side by side.
+Accuracy is part of that answer. If we promised to save time, I also want to know which steps people can skip once accuracy improves and how long the remaining work will take.
 
-Those observations inform the implementation. Code can compare order numbers directly. Deciding whether an abbreviation refers to the same product requires a rule from the operator.
+Sometimes we need another PoC. Before starting one, I look back at what the first trial established and which unanswered question kept the client from making a decision.
 
-## Try the first few cases in the intended interface
+## Let the work determine what to test
 
-I start with all the inputs for one case and ask for all the fields needed for registration. When a case fails, I separate recognition, retrieval and judgment to locate the error.
+Before an interview, I make a rough estimate of the potential benefit. How many cases come in each month? How many minutes does each step take? Which step could we shorten? Even rough numbers tell me which assumptions could change the estimate substantially.
 
-If retrieval returned the wrong purchase order, changing the comparison prompt won't fix it. Supply the correct purchase order directly and see whether the decision changes.
+If a team spends hours entering data from forms, my first instinct might be to automate transcription. But the operator might spend most of that time looking for a second document to decide which value to enter. Perfect transcription would leave that search untouched.
 
-For debugging, I need the source form, retrieval candidates, full model input and output, and correction history under a single case ID. A reviewer might need only the disputed field beside the original document. Handing over a spreadsheet of every log entry pushes engineering work onto the reviewer.
+I ask people to open their usual screens and walk me through the work. Which fields did they compare? Which source takes precedence when values disagree? When can they make the decision themselves, and when do they ask someone else?
 
-I ask operators to try a few cases early. If they reopen a PDF every time they need evidence, those clicks belong in the timing.
+Their answers change which documents I supply to the model and which decisions I ask it to make. The same criteria help me write the prompt and judge the answers.
 
-## Measure the current workflow
+https://97kuek.pages.dev/en/blog/prompt-engineering
 
-Start the clock when the operator opens the form and stop after they check and register it. Use those same boundaries with and without AI. [Google Cloud's pilot guidance](https://cloud.google.com/blog/topics/consulting/why-ai-pilots-stall-in-the-first-few-weeks) also discusses establishing a baseline with the people doing the work.
+## Measure whether the result is usable
 
-A 20-second response means different things if the operator can work on another form or has to wait. I record system latency and occupied staff time separately.
+### Choose units the client can act on
 
-For monthly savings, I multiply the time saved per form by the monthly volume of each form type and sum the results. A test set rich in exceptions helps find failures. Its mix rarely reflects actual workload.
+Suppose the model gets 990 of 1,000 fields right across 100 forms with ten fields each. That's 99% field accuracy. How many forms can the operator skip reviewing?
 
-## Test skipping review while people still check every form
+If all ten errors occur on one form, one form needs correcting. If they occur on ten different forms, ten need correcting. Unless we can identify those forms in advance, the operator still has to open all 100 in either case.
 
-The opening example looks different when scored at the form level.
+If the goal is to reduce review, we first agree on when a form could bypass review. During the trial, people still check every form. We can then count how many would qualify and how many errors would have slipped through. I also ask which errors would rule out deployment even if they happened only once.
 
-| Error distribution | Correct fields | Fully correct forms |
-| --- | --- | --- |
-| Ten errors on one form | 990 / 1,000 | 99 / 100 |
-| One error on each of ten forms | 990 / 1,000 | 90 / 100 |
+I track review and correction time, cost per case including retries, and response latency. If operators can move on to another case while the system runs, the time they spend waiting can be quite different from the system's response time. I measure both.
 
-Take the second row. Before the trial, flag forms that could skip review if the purchase order number matches and line items add up to the invoice total. Have the operator check every form without seeing the flags. Compare the two records afterward.
+### Start with production inputs and outputs
 
-| Proposed route | No correction | Correction needed |
-| --- | ---: | ---: |
-| Skip review | 78 | 2 |
-| Human review | 12 | 8 |
+If someone handpicks the documents for the trial, who will do that in production? If someone needs to reformat the output before the next system can accept it, how much time will that take?
 
-The rule would skip 80 forms. **Two of those 80 would still contain errors, or 2.5%.** Of the ten forms that need correction, the rule would route eight to a person, or 80%.
+I use inputs available in production and return the fields the next step needs. I keep diagnostic details in separate logs. When extending an existing SaaS product, I try to run the trial in its execution environment so we encounter the same permission and tool constraints.
 
-I’d open the two missed forms first. If the amounts matched but the supplier was wrong, stricter amount checks wouldn't help. I’d look for a signal in the inputs that would also be available in production.
+I start by passing the required inputs together and asking for the complete output in one call. Splitting the task up front adds latency and cost before we know which steps benefit from separate calls.
 
-## Show what each change contributed
+When accuracy falls short, I inspect the source, the actual model input, the output and the reference answer together. Sometimes the reference labels are inconsistent. I use code for predictable transformations and arithmetic, leaving contextual judgments to the model. Then I split out only the steps that still cause problems and compare against the original approach.
 
-Keep forms and scoring rules fixed. Save results for the baseline, preprocessing alone and then preprocessing plus the revised prompt. If a reference label changes, rescore the saved outputs too.
+## Put it in people's hands during the PoC
 
-For repeated runs I report the number of trials, mean and cases that fluctuate. I include retries in cost per form and distinguish longer inputs from extra calls.
+As soon as the initial results look promising, I want a small group of operators to try the system during their usual work. Our evaluation has only covered part of their job.
 
-An interim report should make the next decision clear.
+I ask what they used unchanged, what they edited and where they hesitated. Comparing their survey responses with the steps they took can reveal that even when a value was correct, they reopened the original document to double-check it.
 
-> Two of the 80 candidates for skipping review still had errors. I propose keeping full review and timing registration with the draft and source side by side. Could we select the operators and form types for that trial?
+If they need to verify the source quickly, we can try showing the relevant passage alongside the value. Hearing about this early gives us time to test whether that actually reduces review time during the same PoC.
 
-Drafting alone might save time even if every form still needs review. Before the next trial, agree on the time savings that justify the cost and the errors that would stop deployment even if they happened only once.
+## Explain the decision the evidence supports
+
+Before a meeting, I agree with the team and the client on the decision we need to make. I open with what I think we should do next. That way, everyone knows what question to keep in mind as we go through the evidence.
+
+I use the same denominators and error categories across comparisons. I show the impact of preprocessing separately from subsequent prompt changes and include the cost of each. For repeated trials I report the average and how much the results varied.
+
+When an issue is hard to quantify, I show the input and output side by side and point out what the operator had to change. People can picture very different things when they hear that review was difficult. Looking at the same case lets us discuss the remaining work and whether it is acceptable. If we don't know how often it happens, I say so.
+
+I finish with the workday we described in the proposal. Which steps can people skip? Where do we still need human judgment? Once we separate what we tested from what we still assume, we can decide with the client whether to start defining requirements, run another trial under different conditions or stop here.
