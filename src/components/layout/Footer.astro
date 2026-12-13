@@ -67,7 +67,7 @@ const sourceLinks = [
             Astro.
           </Link>
           {isEnglish ? " View " : " / "}
-          <Link href="/palette" class="footer-link">
+          <Link href={localizedPath("/palette", locale)} class="footer-link">
             {ui.colorPalette}
           </Link>
         </p>

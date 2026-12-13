@@ -15,11 +15,6 @@ export const SEMANTIC_ICONS = {
   subpost: "mingcute:document-line",
   tool: "mingcute:tool-line",
 
-  // Growth stages
-  seedling: "mingcute:leaf-line",
-  budding: "mingcute:flowerpot-line",
-  evergreen: "mingcute:tree-line",
-
   // Meta information
   hashtag: "mingcute:hashtag-line",
   publish: "mingcute:calendar-line",
@@ -54,6 +49,7 @@ export const SEMANTIC_ICONS = {
   "reaction-insight-pressed": "mingcute:bulb-fill",
 
   // Content & actions
+  "save-document": "mingcute:file-download-line",
   "mail-send": "mingcute:mail-send-line",
   calendar: "mingcute:calendar-line",
   check: "mingcute:check-line",
@@ -152,6 +148,7 @@ export const PROFILE_ICON_MAP = {
 }
 
 export const PROJECT_LINK_TYPES = {
+  example: { label: "Sample answer", iconName: "mingcute:pic-line" },
   code: { label: "Code", iconName: "mingcute:code-line" },
   doc: { label: "Documentation", iconName: "mingcute:document-line" },
   paper: { label: "Paper", iconName: "academicons:arxiv" },
@@ -160,5 +157,4 @@ export const PROJECT_LINK_TYPES = {
 } as const
 
 export type ProfileLinkType = keyof typeof PROFILE_ICON_MAP
-export type SemanticIconName = keyof typeof SEMANTIC_ICONS
 export type ProjectLinkType = keyof typeof PROJECT_LINK_TYPES

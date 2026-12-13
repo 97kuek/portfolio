@@ -9,7 +9,7 @@ tags:
   - "intro"
 authors:
   - "keitaro"
-image: "../../assets/photos/hello-cover.png"
+image: "../../assets/photos/hello-workspace.png"
 stage: "seedling"
 ---
 

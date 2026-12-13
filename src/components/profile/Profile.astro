@@ -2,7 +2,7 @@
 import { Image } from "astro:assets"
 import { PROFILE } from "@site-config"
 import { portrait } from "./portrait"
-import Badge from "@/components/base/Badge.astro"
+import TaxonomyChip from "@/components/base/TaxonomyChip.astro"
 import Icon from "@/components/base/Icon.astro"
 import EmailLink from "./EmailLink.astro"
 import Pronunciation from "./Pronunciation.astro"
@@ -34,7 +34,7 @@ const otherName = getDisplayName(otherLocale)
     <div class="identity">
       <h1>
         {displayName}
-        {PROFILE.pronouns && <Badge variant="outline">{PROFILE.pronouns}</Badge>}
+        {PROFILE.pronouns && <TaxonomyChip prefix="" label={PROFILE.pronouns} />}
       </h1>
       {otherName !== displayName && <span lang={otherLocale}>{otherName}</span>}
       <p>

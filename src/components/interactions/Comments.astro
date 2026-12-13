@@ -47,38 +47,46 @@ const ui = getUIStrings(locale)
     hidden
   ></p>
 
-  <form class="comment-form" data-form>
-    <label class="comment-field">
-      <span>{ui.commentName}</span>
-      <input
-        type="text"
-        name="author"
-        maxlength={COMMENT_AUTHOR_MAX_LENGTH}
-        autocomplete="nickname"
-        placeholder={ui.commentNamePlaceholder}
-      >
-    </label>
-    <label class="comment-field">
-      <span>{ui.commentBody}</span>
-      <textarea
-        name="body"
-        rows="4"
-        maxlength={COMMENT_MAX_LENGTH}
-        required
-        placeholder={ui.commentPlaceholder}
-      ></textarea>
-    </label>
-    <div class="comment-actions">
-      <Link
-        href={localizedPath("/privacy", locale)}
-        class="comment-privacy"
-        underline
-      >
-        {ui.commentPrivacy}
-      </Link>
-      <button type="submit" class="comment-submit">{ui.commentSubmit}</button>
-    </div>
-  </form>
+  <noscript>{ui.commentUnavailable}</noscript>
+  <details hidden>
+    <summary>{ui.writeComment}</summary>
+    <form class="comment-form" data-form method="post">
+      <label class="comment-field">
+        <span>{ui.commentName}</span>
+        <input
+          type="text"
+          name="author"
+          maxlength={COMMENT_AUTHOR_MAX_LENGTH}
+          autocomplete="nickname"
+          placeholder={ui.commentNamePlaceholder}
+        >
+      </label>
+      <label class="comment-field">
+        <span>{ui.commentBody}</span>
+        <textarea
+          name="body"
+          rows="4"
+          maxlength={COMMENT_MAX_LENGTH}
+          required
+          aria-describedby="comment-error"
+          placeholder={ui.commentPlaceholder}
+        ></textarea>
+      </label>
+      <p id="comment-error" role="alert" hidden>{ui.commentRequired}</p>
+      <div class="comment-actions">
+        <Link
+          href={localizedPath("/privacy", locale)}
+          class="comment-privacy"
+          underline
+        >
+          {ui.commentPrivacy}
+        </Link>
+        <button type="submit" disabled class="comment-submit">
+          {ui.commentSubmit}
+        </button>
+      </div>
+    </form>
+  </details>
 </post-comments>
 
 <style>
@@ -108,6 +116,28 @@ const ui = getUIStrings(locale)
   .comment-status {
     margin: 0;
     color: var(--muted-foreground);
+    font-size: var(--step--1);
+  }
+
+  details,
+  .comment-form,
+  .comment-field,
+  .comment-field :is(input, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  summary {
+    color: var(--accent);
+    cursor: pointer;
+    width: fit-content;
+    padding-block: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  #comment-error {
+    margin: 0;
+    color: var(--destructive);
     font-size: var(--step--1);
   }
 
@@ -303,10 +333,39 @@ const ui = getUIStrings(locale)
         this.form.querySelector<HTMLTextAreaElement>("[name=body]")!.value =
           draft.body
       }
-      this.form.addEventListener("input", () => this.saveDraft(), { signal })
-      this.form.addEventListener("submit", (event) => this.post(event), {
-        signal,
-      })
+      const editor = this.querySelector("details")!
+      const body = this.form.querySelector("textarea")!
+      const message = this.form.querySelector<HTMLElement>("#comment-error")!
+      const validate = () => {
+        const missing = !body.value.trim()
+        body.setAttribute("aria-invalid", String(missing))
+        message.hidden = !missing
+        return !missing
+      }
+      body.addEventListener("invalid", validate, { signal })
+      this.form.addEventListener(
+        "input",
+        () => {
+          if (!message.hidden) validate()
+          this.saveDraft()
+        },
+        { signal },
+      )
+      this.form.addEventListener(
+        "submit",
+        (event) => {
+          event.preventDefault()
+          if (!validate()) {
+            body.focus()
+            return
+          }
+          if (!this.submit?.disabled) void this.post()
+        },
+        { signal },
+      )
+      if (this.submit) this.submit.disabled = false
+      editor.open = Boolean(draft?.author || draft?.body)
+      editor.hidden = false
       this.loadMore?.addEventListener(
         "click",
         () => this.load(this.nextCursor),
@@ -403,13 +462,11 @@ const ui = getUIStrings(locale)
       }
     }
 
-    private async post(event: Event) {
-      event.preventDefault()
+    private async post() {
       if (!this.form) return
 
       const data = new FormData(this.form)
       const body = String(data.get("body") ?? "").trim()
-      if (!body) return
 
       this.saveDraft()
       const submittedDraft = this.readDraft()

@@ -7,17 +7,22 @@ const ui = getUIStrings(Astro.url.pathname)
   data-open-label={ui.openImage}
   data-error-label={ui.imageLoadFailed}
 >
-  <dialog aria-label={ui.imageViewer}>
+  <dialog aria-label={ui.imageViewer} aria-describedby="image-controls">
+    <span id="image-controls" class="sr-only">{ui.imageControls}</span>
     <form method="dialog">
       <button type="submit" autofocus aria-label={ui.closeImage}>×</button>
     </form>
     <p role="status" data-status hidden></p>
-    <img class="viewer-image" alt="" decoding="async">
+    <div class="viewer-stage">
+      <img class="viewer-image" alt="" decoding="async" draggable="false">
+    </div>
     <p class="viewer-caption" data-caption></p>
   </dialog>
 </image-viewer>
 
 <script>
+  import { bindImageZoom } from "@/lib/image-zoom"
+
   class ImageViewer extends HTMLElement {
     private controller?: AbortController
 
@@ -27,6 +32,7 @@ const ui = getUIStrings(Astro.url.pathname)
       const { signal } = this.controller
       const dialog = this.querySelector("dialog")!
       const image = this.querySelector<HTMLImageElement>(".viewer-image")!
+      bindImageZoom(dialog, image, signal)
       const caption = this.querySelector<HTMLElement>("[data-caption]")!
       const status = this.querySelector<HTMLElement>("[data-status]")!
       let trigger: HTMLAnchorElement | null = null
@@ -185,11 +191,38 @@ const ui = getUIStrings(Astro.url.pathname)
     overflow: auto;
     margin: 0;
   }
-  .viewer-image {
+  .viewer-stage {
     flex: 1;
     min-block-size: 0;
+    overflow: clip;
+    touch-action: none;
+    user-select: none;
+    cursor: zoom-in;
+  }
+  .viewer-stage[data-zoomed] {
+    cursor: grab;
+  }
+  .viewer-stage[data-zoomed]:active {
+    cursor: grabbing;
+  }
+  .viewer-image {
+    display: block;
+    block-size: 100%;
     inline-size: 100%;
     object-fit: contain;
+  }
+  @media (width < 40rem) {
+    dialog {
+      inline-size: calc(100vw - 8px);
+      max-inline-size: none;
+      padding: var(--space-3xs) 0 var(--space-xs);
+    }
+    form {
+      margin-inline-end: var(--space-3xs);
+    }
+    .viewer-caption {
+      padding-inline: var(--space-xs);
+    }
   }
   :global(.image-viewer-trigger) {
     display: block;

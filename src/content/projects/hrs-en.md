@@ -4,11 +4,12 @@ routeSlug: "hrs"
 title: "HRS — Hotel Reservation System"
 image: "../../assets/photos/hrs-home.webp"
 imageAlt: "HRS home screen with a hotel photo, buttons to find a room and check a reservation, and steps for booking, check-in, and check-out below."
-description: "A hotel booking web app where guests handle everything from reservation to check-out themselves, built from UML analysis and design through implementation."
+description: "Three of us built this hotel booking app in three weeks for a university course. I refactored the booking flow, shared API types across screens, and wrote automated tests with Vitest."
 fromDate: "2026-06"
 toDate: "2026-07"
 code: "https://github.com/97kuek/HRS"
 url: "https://hrs-ruddy.vercel.app"
+urlLabel: "Course demo"
 types:
   - "coursework"
   - "product"
@@ -28,11 +29,7 @@ selected: true
 
 ## Overview
 
-HRS is a hotel reservation system built as part of a university course.
-
-Three of us worked on it for three weeks, and what the exercise was really asking was
-“object-oriented analysis and design in UML, and whether the result can be implemented exactly as
-designed”.
+Guests can handle every step from booking through check-out themselves. Our assignment was to model the system in UML using object-oriented analysis and design, then implement it as designed.
 
 ## Features
 

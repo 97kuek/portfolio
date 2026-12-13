@@ -1,6 +1,5 @@
 import { getBatchMetadata, getBlogArchive } from "@/lib/blog"
 import type { Post, PostMeta } from "@/lib/blog/types"
-import { getContentLocale } from "@/lib/content-locale"
 import { blogPageCount } from "@/lib/content-routes"
 import type { SiteLocale } from "@/lib/i18n"
 import { SITE } from "@site-config"
@@ -29,33 +28,4 @@ export const withMetadata = async (posts: Post[]): Promise<PostWithMeta[]> => {
     const meta = metadata.get(post.id)
     return meta ? [{ post, meta }] : []
   })
-}
-
-/**
- * Posts to read next: the ones sharing the most tags first, then the most
- * recent. Ordering by tags alone would leave a post with no overlap showing
- * nothing, which on a small blog is most of them.
- */
-export const getRelatedPosts = async (
-  post: Post,
-  limit: number,
-): Promise<Post[]> => {
-  const tags = new Set(post.data.tags)
-  const candidates = (
-    await getPostsInLocale(getContentLocale(post.data))
-  ).filter((candidate) => candidate.id !== post.id)
-
-  return candidates
-    .map((candidate) => ({
-      candidate,
-      shared: candidate.data.tags.filter((tag) => tags.has(tag)).length,
-    }))
-    .sort(
-      (a, b) =>
-        b.shared - a.shared ||
-        b.candidate.data.createdAt.getTime() -
-          a.candidate.data.createdAt.getTime(),
-    )
-    .slice(0, limit)
-    .map(({ candidate }) => candidate)
 }

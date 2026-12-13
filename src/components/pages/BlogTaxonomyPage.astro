@@ -1,10 +1,9 @@
 ---
 import CommonLayout from "@/layouts/CommonLayout.astro"
 import ContentList from "@/components/base/ContentList.astro"
-import { getStageConfig, getStageLabel } from "@/lib/blog/stage"
-import type { TaxonomyKind } from "@/lib/blog/taxonomy"
+import { getUIStrings } from "@/lib/ui-strings"
 import { withMetadata } from "@/lib/blog/listing"
-import { getPostsByTaxonomy } from "@/lib/blog/taxonomy"
+import { getPostsByTaxonomy, type TaxonomyKind } from "@/lib/blog/taxonomy"
 import { getSiteLocale } from "@/lib/i18n"
 import { sectionCrumb } from "@/lib/sections"
 
@@ -22,23 +21,31 @@ const entries = await withMetadata(
 )
 
 const isTag = kind === "tag"
-const heading = isTag ? `#${value}` : getStageLabel(value, locale)
-const stageDescriptionsJa: Record<string, string> = {
-  seedling:
-    "考え始めたアイデアやメモ。まだ整理の途中ですが、これから掘り下げたい考えを記録しています。",
-  budding: "アイデアを掘り下げ、構成や説明を整えている記事です。",
-  evergreen: "時間をかけて見直し、内容を整理した記事です。",
-}
-const stageDescription = isTag
-  ? undefined
-  : isEnglish
-    ? getStageConfig(value)?.description
-    : stageDescriptionsJa[value]
-const description =
-  stageDescription ??
-  (isEnglish
+const labels = getUIStrings(locale).stageLabels
+const heading = isTag
+  ? `#${value}`
+  : (labels[value as keyof typeof labels] ?? value)
+// Keep the existing archive URLs accessible to readers with bookmarks.
+const stageDescriptions: Record<string, string> = isEnglish
+  ? {
+      seedling:
+        "Early-stage ideas and rough notes. These posts are exploratory and may be incomplete, but they capture the spark of a thought worth developing.",
+      budding:
+        "Posts that have grown past the initial idea. They have clearer structure and stronger arguments, but are still being refined.",
+      evergreen:
+        "Mature, well-developed posts. These have been revisited and polished over time and represent my most considered thinking.",
+    }
+  : {
+      seedling:
+        "考え始めたアイデアやメモ。まだ整理の途中ですが、これから掘り下げたい考えを記録しています。",
+      budding: "アイデアを掘り下げ、構成や説明を整えている記事です。",
+      evergreen: "時間をかけて見直し、内容を整理した記事です。",
+    }
+const description = isTag
+  ? isEnglish
     ? `Posts tagged ${value}.`
-    : `${value} タグの付いた記事の一覧です。`)
+    : `${value} タグの付いた記事の一覧です。`
+  : stageDescriptions[value]
 ---
 
 <CommonLayout

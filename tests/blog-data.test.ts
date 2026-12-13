@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { taxonomyEntries } from "../src/lib/blog/archive.ts"
+import { taxonomyEntries, getRelatedPosts } from "../src/lib/blog/archive.ts"
 import { contentRoutes } from "../src/lib/content-routes.ts"
 import type { Project } from "../src/lib/projects"
 import { createBlogDataLoader } from "../src/lib/blog/data.ts"
@@ -290,4 +290,23 @@ void test("dynamic pages share slugs, skip empty project details and paginate pe
   assert.deepEqual(en.page, [])
   assert.deepEqual(en.tag, [])
   assert.deepEqual(en.stage, [])
+})
+
+void test("publishing requires an explicit false flag", async () => {
+  const omitted = post("omitted", "2026-01-01", { draft: undefined })
+  const published = post("published", "2026-01-01")
+  const result = await loader([omitted, published])()
+  assert.deepEqual(result.posts, [published])
+  assert.ok(!result.metadata.has(omitted.id))
+})
+void test("recommendations require shared tags and rank overlap before date", () => {
+  const current = post("current", "2026-02-01", { tags: ["a", "b"] })
+  const first = post("old", "2026-01-01", { tags: ["a", "b"] })
+  const second = post("new", "2026-01-02", { tags: ["a"] })
+  const unrelated = post("unrelated", "2026-01-03", { tags: ["c"] })
+  assert.deepEqual(getRelatedPosts(current, [unrelated, second, first], 3), [
+    first,
+    second,
+  ])
+  assert.deepEqual(getRelatedPosts(current, [unrelated], 3), [])
 })

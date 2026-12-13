@@ -24,3 +24,26 @@ export const taxonomyEntries = (groups: ReadonlyMap<string, Post[]>) =>
   [...groups]
     .map(([value, posts]) => ({ value, count: posts.length }))
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+
+/** Only recommend posts with at least one shared topic. */
+export const getRelatedPosts = (
+  post: Post,
+  candidates: Post[],
+  limit: number,
+): Post[] => {
+  const tags = new Set(post.data.tags)
+  return candidates
+    .map((candidate) => ({
+      candidate,
+      shared: candidate.data.tags.filter((tag) => tags.has(tag)).length,
+    }))
+    .filter(({ shared }) => shared > 0)
+    .sort(
+      (a, b) =>
+        b.shared - a.shared ||
+        b.candidate.data.createdAt.getTime() -
+          a.candidate.data.createdAt.getTime(),
+    )
+    .slice(0, limit)
+    .map(({ candidate }) => candidate)
+}

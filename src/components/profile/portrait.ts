@@ -1,4 +1,4 @@
-import cover from "@/assets/photos/hello-cover.png"
+import cover from "@/assets/photos/hello-workspace.png"
 import { PROFILE_AVATAR_WIDTH } from "@/lib/layout"
 
 // The portrait occupies the right-hand square of the introduction cover.

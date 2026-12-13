@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content"
 
+import { entryNavigation } from "@/lib/entry-navigation"
 import { SITE } from "@site-config"
 import CommonLayout from "@/layouts/CommonLayout.astro"
 import ArticleBody from "@/components/base/ArticleBody.astro"
@@ -39,7 +40,7 @@ const { Content, headings } = await render(project)
 
 const tocHeadings = processRawHeadings(headings, SITE.tocMaxDepth)
 const showToc = tocHeadings.length >= MIN_TOC_HEADINGS
-const links = getProjectLinks(project.data, locale)
+const links = getProjectLinks(project)
 const target = interactionTarget(
   "projects",
   getContentSlug(project.id, project.data),
@@ -62,7 +63,7 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
 >
   {showToc && <TOCHeader slot="toc-header" headings={tocHeadings} />}
 
-  <section class="project-meta">
+  <section class="project-meta" data-pagefind-filter="type:projects">
     <DateRange fromDate={fromDate} toDate={toDate} locale={locale} />
     <ProjectLinks links={links} />
   </section>
@@ -91,7 +92,10 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
 
   <div data-pagefind-ignore><Comments target={target} /></div>
 
-  <EntryNavigation current={project} entries={projects} />
+  <EntryNavigation
+    current={project}
+    {...entryNavigation(project, projects, SITE.href)}
+  />
 </CommonLayout>
 
 <style>

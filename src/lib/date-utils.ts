@@ -1,40 +1,8 @@
 import { tz } from "@date-fns/tz"
-import { formatISO, intlFormat, isValid, parseISO } from "date-fns"
+import { formatISO, intlFormat } from "date-fns"
 
 import { SITE } from "@site-config"
 import { parseDateInput } from "./date-parsing"
-
-/**
- * Extracts the date portion (YYYY-MM-DD) from an update filename/ID.
- * Supports both simple date format (YYYY-MM-DD) and Jekyll-style format (YYYY-MM-DD-description).
- *
- * @param str - The string to extract the date from
- * @returns The extracted date string in YYYY-MM-DD format, or null if invalid
- */
-export function extractDateFromStr(str: string): string | null {
-  // Remove file extension if present
-  const idWithoutExt = str.replace(/\.[^/.]+$/, "")
-
-  // Match YYYY-MM-DD at the start, optionally followed by a dash and description
-  const dateMatch = idWithoutExt.match(/^(\d{4}-\d{2}-\d{2})(?:-.*)?$/)
-
-  if (!dateMatch) {
-    return null
-  }
-
-  const dateString = dateMatch[1]
-
-  try {
-    const parsed = parseISO(dateString)
-    if (!isValid(parsed)) {
-      return null
-    }
-  } catch {
-    return null
-  }
-
-  return dateString
-}
 
 /**
  * Creates a valid Date object from various inputs.

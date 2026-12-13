@@ -34,19 +34,17 @@ prose-content {
       min-width: 0;
       max-width: none;
       overflow-wrap: anywhere;
+      padding: 0.5em 1em;
+      text-align: start;
     }
 
     th {
-      padding: 0.5em 1em;
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-semibold);
       color: var(--foreground);
-      text-align: start;
     }
 
     td {
-      padding: 0.5em 1em;
       color: var(--prose-foreground);
-      text-align: start;
       vertical-align: top;
 
       > :first-child {
@@ -55,6 +53,28 @@ prose-content {
 
       > :last-child {
         margin-block-end: 0;
+      }
+    }
+
+    @media (width < 40rem) {
+      :is(th, td) {
+        padding-inline: var(--space-2xs);
+        line-height: 1.65;
+      }
+
+      /* Let the explanation take more space than a short row label. */
+      th:first-child:nth-last-child(2) {
+        inline-size: 36%;
+      }
+
+      &:has(th:nth-child(4)) {
+        display: block;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+
+        :is(th, td) {
+          min-inline-size: 9em;
+        }
       }
     }
   }

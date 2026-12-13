@@ -4,10 +4,12 @@ routeSlug: "wasa-chat"
 title: "WASA Chat"
 image: "../../assets/photos/wasa-test-flight.jpg"
 imageAlt: "A human-powered aircraft with long wings moving over a runway, with people running alongside it."
-description: "A citation-backed RAG chatbot that answers questions across an internal wiki and public documents, running on Cloudflare Pages and Cloud Run."
+description: "I designed the retrieval system and built a RAG chatbot for WASA. It searches the club wiki and public documents and cites the sources behind its answers."
 fromDate: "2026-08"
 code: "https://github.com/97kuek/wasa-chat"
 url: "https://wasa-chat.pages.dev/"
+urlLabel: "Member site"
+example: "#sample-answer"
 types:
   - "product"
   - "open-source"
@@ -47,6 +49,8 @@ ask in their own words.
 
 The index currently draws on the handover wiki, the official site, and the flight simulator guide
 (FEE).
+
+## Sample answer
 
 ![Asking how to apply for a load test; the answer links back to the document it came from](../../assets/photos/wasa-chat-answer.png)
 

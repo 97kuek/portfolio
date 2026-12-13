@@ -34,7 +34,7 @@ export const SITE: SiteConfig = {
   },
 
   home: {
-    careerHighlightCount: 3,
+    careerHighlightCount: 4,
     projectCount: 3,
     postCount: 3,
   },
@@ -74,7 +74,7 @@ export const PROFILE: ProfileConfig = {
   linksPlacement: {
     header: ["github", "instagram", "email"],
     about: ["github", "linkedin", "instagram"],
-    footer: ["github", "instagram", "email", "rss"],
+    footer: ["github", "linkedin", "instagram", "email", "rss"],
   },
 }
 

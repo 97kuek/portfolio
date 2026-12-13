@@ -2,10 +2,12 @@
 title: "WASA Chat"
 image: "../../assets/photos/wasa-test-flight.jpg"
 imageAlt: "滑走路の上を進む長い翼の人力飛行機と、その周囲を走る人たち。"
-description: "部内Wikiと公開資料を横断して質問できる、出典付きのRAGチャットボット。Cloudflare PagesとCloud Runで運用しています。"
+description: "WASAの部内Wikiと公開資料を検索し、出典を添えて質問に答えるRAGチャットボットです。私は検索の仕組みを設計し、チャットボットを開発しました。"
 fromDate: "2026-08"
 code: "https://github.com/97kuek/wasa-chat"
 url: "https://wasa-chat.pages.dev/"
+urlLabel: "部員向けサイト"
+example: "#回答例"
 types:
   - "product"
   - "open-source"
@@ -37,6 +39,8 @@ WASAでは、長年の製作・設計技術の引き継ぎをWikiで管理して
 WASA Chatを制作したのは引退後です。きっかけは、執行代になったときに引き継ぎ資料が膨大で分かりにくかった経験でした。部員が知りたい情報に素早くアクセスできる方法はないかと考え、AIエンジニアとしての経験を生かして、部員が自然言語で質問できるチャットボットを開発しました。
 
 現在は引き継ぎWiki、公式サイト、フライトシミュレータガイド（FEE）の内容を情報源として使用しています。
+
+## 回答例
 
 ![荷重試験の申請方法を尋ねたときの回答画面。本文中のリンクからもとの資料へ辿れる](../../assets/photos/wasa-chat-answer.png)
 

@@ -41,7 +41,7 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
 <html
   lang={getLocaleTag(locale)}
   dir={SITE.dir}
-  transition:animate={fade({ duration: "160ms" })}
+  transition:animate={fade({ duration: "var(--motion-duration-fast)" })}
 >
   <Head {...metadata} hasTranslation={hasTranslation}>
     <slot name="head" />
@@ -65,47 +65,17 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
       )}
     <main
       id="main-content"
+      tabindex="-1"
       class={className}
       data-pagefind-body={searchable ? "" : undefined}
+      data-pagefind-filter={searchable ? "entry[data-entry]" : undefined}
+      data-entry={searchable ? Astro.url.pathname : undefined}
     >
       <slot />
     </main>
     <ImageViewer />
     <BackToTop />
     <Footer />
-
-    <script>
-      let headerResizeObserver: ResizeObserver | undefined
-      let observedHeader: HTMLElement | null = null
-
-      function updateHeaderHeight() {
-        const header = document.getElementById("main-header")
-        if (!header) return
-        document.documentElement.style.setProperty(
-          "--header-height",
-          `${header.offsetHeight}px`,
-        )
-      }
-
-      function observeHeaderHeight() {
-        const header = document.getElementById("main-header")
-        if (!header) return
-
-        if (header === observedHeader) {
-          updateHeaderHeight()
-          return
-        }
-
-        headerResizeObserver?.disconnect()
-        headerResizeObserver = new ResizeObserver(updateHeaderHeight)
-        headerResizeObserver.observe(header)
-        observedHeader = header
-        updateHeaderHeight()
-      }
-
-      observeHeaderHeight()
-      document.addEventListener("astro:after-swap", observeHeaderHeight)
-    </script>
   </body>
 </html>
 

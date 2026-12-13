@@ -1,0 +1,63 @@
+---
+import Icon from "@/components/base/Icon.astro"
+import { getUIStrings } from "@/lib/ui-strings"
+
+interface Props {
+  placeholder?: string
+}
+
+const ui = getUIStrings(Astro.url.pathname)
+const { placeholder = ui.searchPlaceholder } = Astro.props
+---
+
+<label class="search-field">
+  <span class="sr-only">{ui.search}</span>
+  <span class="search-icon" aria-hidden="true"><Icon name="search" /></span>
+  <input
+    id="search-input"
+    type="search"
+    name="q"
+    autocomplete="off"
+    placeholder={placeholder}
+    data-input
+  >
+</label>
+
+<style>
+  .search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .search-icon {
+    position: absolute;
+    inset-inline-start: var(--space-2xs);
+    display: inline-flex;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--control-size);
+    padding-inline: calc(var(--space-2xs) * 2 + 1em) var(--space-2xs);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--step-0);
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  input::placeholder {
+    font-size: var(--step--1);
+  }
+</style>

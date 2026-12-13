@@ -37,8 +37,13 @@ export const entryCardPaths = (entries: Entry[]) =>
 // Keep the public file path stable. A new cover or text gets a fresh share URL.
 // Bump the layout revision when the renderer or its fonts change.
 function cardURL(path: string, { image, ...text }: SocialCard) {
+  // Reading src on Astro's live metadata marks the original for publication.
+  // The detached copy has the same content-hashed filename without that effect.
+  const cover =
+    image &&
+    ((Reflect.get(image, "clone") as ImageMetadata | undefined) ?? image)
   const version = createHash("sha256")
-    .update(JSON.stringify([4, text, image?.src]))
+    .update(JSON.stringify([5, text, cover?.src]))
     .digest("hex")
     .slice(0, 12)
   return `/og/${path}.png?v=${version}`

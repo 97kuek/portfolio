@@ -10,17 +10,30 @@ import { getPostsInLocale, withMetadata } from "@/lib/blog/listing"
 import { getSiteLocale } from "@/lib/i18n"
 import { getUIStrings } from "@/lib/ui-strings"
 import { sectionLabel, sectionPath } from "@/lib/sections"
-import { getProjectsInLocale } from "@/lib/projects"
+import { getProjectsInLocale, projectListing } from "@/lib/projects"
 
 const locale = getSiteLocale(Astro.url.pathname)
 const isEnglish = locale === "en"
 const ui = getUIStrings(locale)
-const [experience, projects, posts] = await Promise.all([
+const [experience, projectEntries, posts] = await Promise.all([
   getCollection("experience"),
   getProjectsInLocale(locale),
   getPostsInLocale(locale),
 ])
-const latestPosts = await withMetadata(posts.slice(0, SITE.home.postCount))
+const projects = projectListing(projectEntries, posts).slice(
+  0,
+  SITE.home.projectCount,
+)
+const projectStories = new Set(
+  projects
+    .filter((entry) => entry.collection === "blog")
+    .map((post) => post.id),
+)
+const latestPosts = await withMetadata(
+  posts
+    .filter((post) => !projectStories.has(post.id))
+    .slice(0, SITE.home.postCount),
+)
 ---
 
 <Layout
@@ -35,7 +48,7 @@ const latestPosts = await withMetadata(posts.slice(0, SITE.home.postCount))
       title={sectionLabel("projects", locale)}
       moreLink={sectionPath("projects", locale)}
     >
-      <ContentList entries={projects.slice(0, SITE.home.projectCount)} preview />
+      <ContentList entries={projects} preview />
     </Section>
   )}
 

@@ -11,8 +11,11 @@ export function bindTableOfContents(nav: HTMLElement) {
     nav.querySelectorAll<HTMLElement>("[data-heading-link]"),
   ).flatMap((link) => {
     const heading = document.getElementById(link.dataset.headingLink ?? "")
-    return heading ? [{ link, heading, top: 0, active: false }] : []
+    return heading ? [{ link, heading, top: 0 }] : []
   })
+  let current: (typeof entries)[number] | undefined
+  let anchorOffset = 0
+  let lastProgress = -1
 
   const events = new AbortController()
   const { signal } = events
@@ -38,41 +41,47 @@ export function bindTableOfContents(nav: HTMLElement) {
   )
   details?.addEventListener("toggle", () => {
     if (!details.open || !panel) return
-    const first = entries.find((entry) => entry.active)?.link
-    if (!first) return
+    if (!current) {
+      panel.scrollTop = 0
+      return
+    }
+    const { link } = current
     const top =
-      first.getBoundingClientRect().top - panel.getBoundingClientRect().top
-    panel.scrollTop += top - (panel.clientHeight - first.offsetHeight) / 2
+      link.getBoundingClientRect().top - panel.getBoundingClientRect().top
+    panel.scrollTop += top - (panel.clientHeight - link.offsetHeight) / 2
   })
 
   function measure() {
+    // Use the same reading line for native hash jumps and manual scrolling.
+    anchorOffset =
+      parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingBlockStart,
+      ) || 0
     const y = window.scrollY
     for (const entry of entries) {
       entry.top = entry.heading.getBoundingClientRect().top + y
     }
   }
 
-  function update(progress: number, top: number, bottom: number) {
-    if (ring) ring.style.strokeDashoffset = String(100 * (1 - progress))
-    const percent = String(Math.round(progress * 100))
-    if (meter && meter.getAttribute("aria-valuenow") !== percent) {
-      meter.setAttribute("aria-valuenow", percent)
+  function update(progress: number, y: number) {
+    if (progress !== lastProgress) {
+      if (ring) ring.style.strokeDashoffset = String(100 * (1 - progress))
+      const percent = Math.floor(progress * 100)
+      if (percent !== Math.floor(lastProgress * 100))
+        meter?.setAttribute("aria-valuenow", String(percent))
+      lastProgress = progress
     }
-    let changed = false
-    for (const [i, entry] of entries.entries()) {
-      const active =
-        entry.top <= bottom && (entries[i + 1]?.top ?? Infinity) >= top
-      if (active === entry.active) continue
-      entry.active = active
-      entry.link.toggleAttribute("data-active", active)
-      changed = true
-    }
-    if (changed && title) {
-      const labels = entries
-        .filter((entry) => entry.active)
-        .map((entry) => entry.link.textContent?.trim())
-      title.textContent = labels.join(", ") || title.dataset.defaultLabel || ""
-    }
+
+    // Scrolling to a fragment rounds the final position to a device pixel.
+    const line = y + anchorOffset + 1
+    const next = entries.findLast((entry) => entry.top <= line)
+    if (next === current) return
+    current?.link.removeAttribute("aria-current")
+    current = next
+    current?.link.setAttribute("aria-current", "location")
+    if (title)
+      title.textContent =
+        current?.link.textContent?.trim() || title.dataset.defaultLabel || ""
   }
 
   return { measure, update, disconnect: () => events.abort() }

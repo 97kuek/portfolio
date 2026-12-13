@@ -64,3 +64,24 @@ for (const colorScheme of ["light", "dark"] as const) {
     })
   })
 }
+
+test("tag counts use the language of the current page", async ({ page }) => {
+  for (const prefix of ["", "/en"]) {
+    await page.goto(prefix + "/blog/tags")
+    const tags = page.locator(".tag-list a")
+    await expect(tags.first()).toBeVisible()
+    for (const tag of await tags.all()) {
+      const value = await tag
+        .locator("[data-taxonomy-surface] > span:not([aria-hidden])")
+        .innerText()
+      const count = Number(
+        (await tag.locator("[data-taxonomy-count]").innerText()).slice(1, -1),
+      )
+      await expect(tag).toHaveAccessibleName(
+        prefix
+          ? `${value}, ${count} ${count === 1 ? "post" : "posts"}`
+          : `${value}、${count}件`,
+      )
+    }
+  }
+})

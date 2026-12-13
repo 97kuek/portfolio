@@ -165,6 +165,7 @@ export const ProfileLinkPlacementConfigSchema = z
     header: ProfileLinkPlacementSchema.optional(),
     /** Links in the about/profile block on the homepage */
     about: ProfileLinkPlacementSchema.optional(),
+    author: ProfileLinkPlacementSchema.optional(),
     /** Links in the site footer */
     footer: ProfileLinkPlacementSchema.optional(),
   })

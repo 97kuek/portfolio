@@ -30,7 +30,7 @@ export function createBlogDataLoader(
       source.loadPosts(),
       source.loadAuthors(),
     ])
-    const posts = entries.filter((post) => !post.data.draft)
+    const posts = entries.filter((post) => post.data.draft === false)
     const authorsById = new Map(
       people.map((person) => [person.id, person.data]),
     )

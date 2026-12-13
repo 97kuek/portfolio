@@ -10,17 +10,15 @@ import type { Project } from "@/lib/projects"
 
 interface Props {
   current: Post | Project
-  entries: Post[] | Project[]
+  older?: Post | Project
+  newer?: Post | Project
 }
 
-const { current, entries } = Astro.props
+const { current, older, newer } = Astro.props
 const locale = getSiteLocale(Astro.url.pathname)
 const ui = getUIStrings(locale)
 const section = current.collection
 const blog = section === "blog"
-const index = entries.findIndex((entry) => entry.id === current.id)
-const older = index < 0 ? undefined : entries[index + 1]
-const newer = index < 1 ? undefined : entries[index - 1]
 const destinations = [
   {
     entry: older,

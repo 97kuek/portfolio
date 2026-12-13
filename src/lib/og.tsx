@@ -152,7 +152,7 @@ export async function renderPostImage({
     : sharp({ create: { width, height, channels: 3, background: "#FFF0D6" } })
   return base
     .composite([{ input: Buffer.from(svg) }])
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0.3 })
     .toBuffer()
 }
 

@@ -1,1 +1,1 @@
-I’m a student in Communications and Computer Engineering at Waseda University and an AI engineering intern at [neoAI](/en/experience).
+I study Communications and Computer Engineering at Waseda University. As an AI engineering intern at [neoAI](/en/experience), I help financial institutions investigate fraudulent transactions. I also work on tools that read and check engineering drawings for manufacturers and use image-based RAG to find similar drawings.

@@ -1,5 +1,6 @@
-import { readdir, rename } from "node:fs/promises"
+import { readdir, rename, unlink } from "node:fs/promises"
 import path from "node:path"
+import { unusedImages } from "./output-images.mjs"
 
 const root = path.resolve("dist")
 
@@ -17,3 +18,8 @@ const preparePages = async (directory) => {
 }
 
 await preparePages(root)
+
+const unused = await unusedImages(root)
+for (const file of unused) await unlink(file)
+if (unused.length)
+  console.log(`Removed ${unused.length} unreferenced build images.`)

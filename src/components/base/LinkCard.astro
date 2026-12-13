@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets"
+import { getExternalCard } from "@/lib/external-card"
 import { SITE } from "@site-config"
 import { getAllPostsAndSubposts } from "@/lib/blog"
 import { getContentHref } from "@/lib/content-locale"
@@ -14,6 +15,10 @@ interface Props {
 
 const { url } = Astro.props
 const local = url.origin === new URL(SITE.href).origin
+const preview =
+  !local && import.meta.env.PROD && !process.env.PORTFOLIO_LOCAL_PREVIEW
+    ? await getExternalCard(url)
+    : undefined
 const path = normalizePath(url.pathname)
 const entries = !local
   ? []
@@ -31,13 +36,14 @@ const href =
 
 <Link class="link-card" href={href} data-pagefind-ignore>
   <span class="card-copy">
-    <strong>{entry?.data.title ?? url.hostname}</strong>
+    <strong>{entry?.data.title ?? preview?.title ?? url.hostname}</strong>
     <span
-      >{entry?.data.description ?? (url.pathname + url.search + url.hash)}</span
+      >{entry?.data.description ?? preview?.description ?? (url.pathname + url.search + url.hash)}</span
     >
   </span>
   {entry?.data.image
     ? <Image src={entry.data.image} alt="" width={224} height={144} fit="cover" format="webp" loading="lazy" />
+    : preview?.thumbnail ? <img src={preview.thumbnail} width="224" height="144" alt="" loading="lazy" decoding="async" />
     : <Icon name={local ? "arrow-right" : "external-link"} />}
 </Link>
 
@@ -67,6 +73,8 @@ const href =
   }
   .card-copy > span {
     color: var(--muted-foreground);
+  }
+  .card-copy > :is(span, strong) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

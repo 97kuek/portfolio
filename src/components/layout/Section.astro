@@ -51,9 +51,11 @@ const {
 
   section-heading {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-s);
+    gap: var(--space-3xs) var(--space-s);
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   h2 {
@@ -87,7 +89,7 @@ const {
   }
 
   .section-more {
-    flex-shrink: 0;
+    max-inline-size: 100%;
     color: var(--muted-foreground);
     font-size: var(--step-0);
     line-height: 1.5;
@@ -99,10 +101,11 @@ const {
     }
 
     section-heading {
-      gap: var(--space-xs);
+      column-gap: var(--space-xs);
     }
 
     .section-more {
+      margin-inline-start: auto;
       font-size: var(--step--1);
     }
   }

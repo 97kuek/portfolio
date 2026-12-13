@@ -73,7 +73,8 @@ export async function getPageMetadata(
     isProfile || !page.title || page.title === siteName
       ? `${siteName} | ${tagline}`
       : `${page.title} | ${siteName}`
-  const description = page.description || getSiteDescription(locale)
+  const description =
+    page.description?.replace(/\s+/g, " ").trim() || getSiteDescription(locale)
   const canonicalURL = new URL(pathname, origin).href
   const defaultImage =
     type === "article" ? SITE.defaultPostImage : SITE.defaultPageImage
@@ -129,6 +130,7 @@ export async function getPageMetadata(
       : { author }),
     ...(schemaType === "BlogPosting" && {
       headline: page.title || title,
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalURL },
       publisher: author === person ? { "@id": person["@id"] } : person,
       articleSection: page.section,
     }),

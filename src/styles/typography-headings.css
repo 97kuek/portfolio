@@ -1,10 +1,9 @@
 prose-content {
   :is(h1, h2, h3, h4, h5, h6) {
-    margin-block: 1.5em 0.5em;
-    font-weight: var(--font-weight-medium);
+    margin-block: var(--space-l-xl) var(--space-xs);
+    font-weight: var(--font-weight-semibold);
     line-height: calc(var(--leading-offset) + 1em);
     color: var(--foreground);
-    text-wrap: balance;
   }
 
   h1 {
@@ -16,7 +15,16 @@ prose-content {
   }
 
   h3 {
+    margin-block-start: var(--space-m-l);
     font-size: var(--step-1);
+  }
+
+  > a[data-heading-anchor]:first-child > :is(h1, h2, h3, h4, h5, h6) {
+    margin-block-start: 0;
+  }
+
+  a[data-heading-anchor] + a[data-heading-anchor] > :is(h2, h3, h4, h5, h6) {
+    margin-block-start: var(--space-s);
   }
 
   h4 {
@@ -45,6 +53,7 @@ prose-content a[data-heading-anchor] {
   text-decoration: none;
 }
 
-prose-content a[data-heading-anchor]:is(:hover, :focus-visible) {
-  color: var(--primary);
+prose-content a[data-heading-anchor]:is(:hover, :focus-visible) > *,
+prose-content a[data-heading-anchor] > :target {
+  color: var(--accent);
 }
