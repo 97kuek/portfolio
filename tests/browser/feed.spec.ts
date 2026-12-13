@@ -10,6 +10,11 @@ test("blog lists start with articles and retain localized RSS in the footer", as
     ["/en", "en-US"],
   ]) {
     await page.goto(`${prefix}/blog`)
+    await expect(page.locator(".page-heading p")).toHaveCount(0)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /.+/,
+    )
     const path = `${prefix}/rss.xml`
     const url = `https://97kuek.pages.dev${path}`
     await expect(

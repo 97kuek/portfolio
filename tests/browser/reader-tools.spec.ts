@@ -53,7 +53,16 @@ for (const prefix of ["", "/en"]) {
     await expect(theme).toHaveAttribute("content", "#eff1f5")
     await page.locator("[data-theme-toggle]").click()
     await expect(theme).toHaveAttribute("content", "#15151f")
-    await page.locator('footer a[href$="/palette"]').click()
+    await expect(page.locator(".page-heading p")).toHaveCount(0)
+    await expect(
+      page.locator(
+        'footer a[href$="/palette"], footer a[href*="astro.build"], footer a[href*="github.com/97kuek/portfolio"]',
+      ),
+    ).toHaveCount(0)
+    await page.locator('footer a[href$="/privacy"]').click()
+    await expect(page).toHaveURL(new RegExp(`${prefix}/privacy$`))
+    await expect(theme).toHaveAttribute("content", "#15151f")
+    await page.goto(prefix + "/palette")
     await expect(page.locator("html")).toHaveAttribute(
       "lang",
       prefix ? /^en/ : /^ja/,
