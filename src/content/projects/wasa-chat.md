@@ -5,9 +5,6 @@ imageAlt: "滑走路の上を進む長い翼の人力飛行機と、その周囲
 description: "WASAの部内Wikiと公開資料を検索し、出典を添えて質問に答えるRAGチャットボットです。私は検索の仕組みを設計し、チャットボットを開発しました。"
 fromDate: "2026-08"
 code: "https://github.com/97kuek/wasa-chat"
-url: "https://wasa-chat.pages.dev/"
-urlLabel: "部員向けサイト"
-example: "#回答例"
 types:
   - "product"
   - "open-source"

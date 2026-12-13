@@ -12,7 +12,7 @@ const locale = getSiteLocale(Astro.url.pathname)
 {tags.length > 0 && (
   <div class="post-badges">
     {tags.map((tag) => (
-      <TaxonomyChip data-pagefind-filter="tag[aria-label]" label={tag} href={taxonomyPath("tag", tag, locale)} />
+      <TaxonomyChip label={tag} href={taxonomyPath("tag", tag, locale)} />
     ))}
   </div>
 )}

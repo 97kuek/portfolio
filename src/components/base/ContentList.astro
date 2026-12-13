@@ -34,7 +34,7 @@ const rows = entries.map((entry) => {
   const links = project ? getProjectLinks(project) : []
   const href =
     project && !hasProjectDetail(project)
-      ? (links.find((link) => link.type === "url") ?? links[0])?.href
+      ? (project.data.url ?? links[0]?.href)
       : getContentHref(item.collection, item.id, item.data)
   return { item, meta, project, story, title, href, links }
 })

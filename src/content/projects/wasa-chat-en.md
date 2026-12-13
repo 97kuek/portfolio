@@ -7,9 +7,6 @@ imageAlt: "A human-powered aircraft with long wings moving over a runway, with p
 description: "I designed the retrieval system and built a RAG chatbot for WASA. It searches the club wiki and public documents and cites the sources behind its answers."
 fromDate: "2026-08"
 code: "https://github.com/97kuek/wasa-chat"
-url: "https://wasa-chat.pages.dev/"
-urlLabel: "Member site"
-example: "#sample-answer"
 types:
   - "product"
   - "open-source"

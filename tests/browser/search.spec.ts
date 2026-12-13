@@ -168,41 +168,26 @@ test("RSS links are canonical and existing article IDs stay stable", async ({
 })
 
 for (const prefix of ["", "/en"]) {
-  test(`narrow searches by type and tag (${prefix || "ja"})`, async ({
+  test(`search ignores old filters and keeps the query across languages (${prefix || "ja"})`, async ({
     page,
   }) => {
-    await page.goto(`${prefix}/search?type=blog&tag=intro`)
-    const kind = page.locator('select[name="type"]')
-    const tag = page.locator('select[name="tag"]')
-    const results = page.locator(".search-result h2 a")
-    await expect(kind).toHaveValue("blog")
-    await expect(tag).toHaveValue("intro")
-    await expect(results).toHaveAttribute("href", `${prefix}/blog/hello`)
-    await expect(page.locator("site-search [data-status]")).toHaveText(
-      prefix ? "1 result" : "1件見つかりました",
-    )
+    await page.goto(`${prefix}/search?type=blog&tag=intro&q=wasachat`)
     const input = page.locator("#search-input")
+    await expect(page.locator("site-search select")).toHaveCount(0)
+    await expect(input).toHaveValue("wasachat")
+    await expect(
+      page.locator(`.search-result a[href="${prefix}/projects/wasa-chat"]`),
+    ).toBeVisible()
+    expect(new URL(page.url()).search).toBe("?q=wasachat")
     await input.fill("ＷＡＳＡ　Ｃｈａｔ")
-    await input.press("Enter")
-    await expect(results).toHaveAttribute("href", `${prefix}/blog/hello`)
-    await kind.selectOption("projects")
-    await expect(tag).toBeDisabled()
-    await expect(results).toHaveAttribute(
-      "href",
-      `${prefix}/projects/wasa-chat`,
-    )
-    expect(new URL(page.url()).searchParams.has("tag")).toBe(false)
     await page.locator("a[data-language-switch]").click()
     const other = prefix ? "" : "/en"
-    await expect(kind).toHaveValue("projects")
     await expect(input).toHaveValue("ＷＡＳＡ　Ｃｈａｔ")
-    await expect(results).toHaveAttribute("href", `${other}/projects/wasa-chat`)
-    await kind.selectOption("")
-    await tag.selectOption("intro")
-    await expect(results).toHaveAttribute("href", `${other}/blog/hello`)
+    await expect(
+      page.locator(`.search-result a[href="${other}/projects/wasa-chat"]`),
+    ).toBeVisible()
     await page.reload()
-    await expect(tag).toHaveValue("intro")
-    await expect(results).toHaveAttribute("href", `${other}/blog/hello`)
+    await expect(input).toHaveValue("ＷＡＳＡ　Ｃｈａｔ")
   })
 
   test(`accept alternate spellings without changing search language (${prefix || "ja"})`, async ({
@@ -225,7 +210,7 @@ for (const prefix of ["", "/en"]) {
     }
   })
 
-  test(`find the author by role, organization and kana without bypassing filters (${prefix || "ja"})`, async ({
+  test(`find the author by role, organization and kana (${prefix || "ja"})`, async ({
     page,
   }) => {
     await page.goto(`${prefix}/search`)
@@ -249,12 +234,6 @@ for (const prefix of ["", "/en"]) {
       await input.press("Enter")
       await expect(first).toHaveAttribute("href", prefix || "/")
     }
-    await page.locator('select[name="tag"]').selectOption("intro")
-    await expect(profile).toHaveCount(0)
-    await page.locator('select[name="tag"]').selectOption("")
-    await expect(profile).toBeVisible()
-    await page.locator('select[name="type"]').selectOption("projects")
-    await expect(profile).toHaveCount(0)
   })
 
   test(`recover from a missing URL with localized profile, posts and search (${prefix || "ja"})`, async ({
