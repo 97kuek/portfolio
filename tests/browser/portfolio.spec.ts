@@ -107,6 +107,36 @@ for (const colorScheme of ["light", "dark"] as const) {
       }
     })
 
+    test("experience groups current work and education first in both languages", async ({
+      page,
+    }) => {
+      for (const prefix of ["", "/en"]) {
+        for (const full of [false, true]) {
+          await page.goto(prefix + (full ? "/experience" : "/"))
+          const section = page.locator(full ? "main" : "#experience")
+          const groups = section.locator("[data-experience-group]")
+          await expect(groups.locator(full ? "h2" : "h3")).toHaveText(
+            prefix ? ["Work experience", "Education"] : ["職歴", "学歴"],
+          )
+          await expect(groups.first().locator("li")).toContainText([
+            /neoAI/,
+            /jig.jp/,
+          ])
+          await expect(groups.last().locator("li").first()).toContainText(
+            prefix ? "Waseda" : "早稲田",
+          )
+          if (full) {
+            await expect(groups.last().locator("li").last()).toContainText(
+              prefix ? "Toin" : "桐蔭",
+            )
+            await expect(
+              section.locator("#jigjp-sabera-internship"),
+            ).toBeVisible()
+          }
+        }
+      }
+    })
+
     test("keyboard image viewer opens full resolution and restores focus", async ({
       page,
     }) => {
@@ -123,22 +153,17 @@ for (const colorScheme of ["light", "dark"] as const) {
             .evaluate((image: HTMLImageElement) => image.naturalWidth),
         )
         .toBeGreaterThanOrEqual(1500)
-      await dialog.locator("[data-zoom]").click()
-      await expect(dialog.locator("[data-zoom]")).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      )
-      expect(
-        await page
-          .locator(".viewer-viewport")
-          .evaluate((el) => el.scrollWidth > el.clientWidth),
-      ).toBe(true)
-      for (let i = 0; i < 6; i++) {
-        await page.keyboard.press("Tab")
-        expect(
-          await dialog.evaluate((el) => el.contains(document.activeElement)),
-        ).toBe(true)
-      }
+      const close = dialog.getByRole("button")
+      await expect(close).toHaveCount(1)
+      await expect(close).toHaveText("×")
+      await expect(close).toHaveAccessibleName("画像を閉じる")
+      await expect(dialog.getByRole("link")).toHaveCount(0)
+      await expect(close).toBeFocused()
+      await close.click()
+      await expect(dialog).not.toBeVisible()
+      await expect(trigger).toBeFocused()
+      await page.keyboard.press("Enter")
+      await expect(dialog).toBeVisible()
       await page.keyboard.press("Escape")
       await expect(dialog).not.toBeVisible()
       await expect(trigger).toBeFocused()
