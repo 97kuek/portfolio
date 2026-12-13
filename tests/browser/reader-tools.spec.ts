@@ -16,7 +16,7 @@ test("a failed script cannot send a draft in a URL", async ({ page }) => {
 })
 
 for (const prefix of ["", "/en"]) {
-  test(`comment form stays compact and rejects whitespace (${prefix || "ja"})`, async ({
+  test(`comment form is immediately visible and rejects whitespace (${prefix || "ja"})`, async ({
     page,
   }) => {
     let posts = 0
@@ -26,8 +26,8 @@ for (const prefix of ["", "/en"]) {
     await page.goto(prefix + "/blog/hello")
     const box = page.locator("post-comments")
     const textarea = box.locator("textarea")
-    await expect(textarea).toBeHidden()
-    await box.locator("summary").click()
+    await expect(box.locator("details")).toHaveCount(0)
+    await expect(textarea).toBeVisible()
     await textarea.fill("   \n")
     await box.locator(".comment-submit").click()
     await expect(box.getByRole("alert")).toHaveText(
@@ -53,7 +53,16 @@ for (const prefix of ["", "/en"]) {
     await expect(theme).toHaveAttribute("content", "#eff1f5")
     await page.locator("[data-theme-toggle]").click()
     await expect(theme).toHaveAttribute("content", "#15151f")
-    await page.locator('footer a[href$="/palette"]').click()
+    await expect(page.locator(".page-heading p")).toHaveCount(0)
+    await expect(
+      page.locator(
+        'footer a[href$="/palette"], footer a[href*="astro.build"], footer a[href*="github.com/97kuek/portfolio"]',
+      ),
+    ).toHaveCount(0)
+    await page.locator('footer a[href$="/privacy"]').click()
+    await expect(page).toHaveURL(new RegExp(`${prefix}/privacy$`))
+    await expect(theme).toHaveAttribute("content", "#15151f")
+    await page.goto(prefix + "/palette")
     await expect(page.locator("html")).toHaveAttribute(
       "lang",
       prefix ? /^en/ : /^ja/,

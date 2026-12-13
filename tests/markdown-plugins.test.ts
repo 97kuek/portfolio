@@ -16,8 +16,7 @@ import { imageFigures } from "../src/plugins/satteri-image-figures.ts"
 import { youtubeEmbed } from "../src/plugins/satteri-youtube.ts"
 import { toggleDirective } from "../src/plugins/satteri-toggle.ts"
 import { externalLinks } from "../src/lib/external-links.ts"
-import { headingAnchors } from "../src/lib/heading-anchors.ts"
-import { headingNamespace } from "../src/lib/heading-namespace.ts"
+import { headingPlugins } from "../src/lib/heading-anchors.ts"
 import { temmlMath } from "../src/lib/math.ts"
 import { normalizeHeadings } from "../src/plugins/satteri-normalize-headings.ts"
 import { satteriSidenotes } from "../src/plugins/satteri-sidenotes.ts"
@@ -65,7 +64,7 @@ void test("repeated references receive unique controls and backrefs", async () =
 void test("footnote label stays accessible without entering the heading outline", async () => {
   const { html } = await markdownToHtml("Text.[^note]\n\n[^note]: Note.", {
     fileURL: new URL("file:///content/blog/notes-en.md"),
-    hastPlugins: [...satteriSidenotes(), headingAnchors],
+    hastPlugins: [...satteriSidenotes(), ...headingPlugins],
   })
 
   assert.match(
@@ -110,7 +109,7 @@ void test("the configured Satteri feature pipeline composes correctly", async ()
   const { html } = await markdownToHtml(markdown, {
     features: { directive: true, math: true, wikilinks: true },
     mdastPlugins: [normalizeHeadings, calloutDirective, temmlMath],
-    hastPlugins: [externalLinks, ...satteriSidenotes(), headingAnchors],
+    hastPlugins: [externalLinks, ...satteriSidenotes(), ...headingPlugins],
   })
 
   assert.match(html, /<h2 id="heading">/)
@@ -121,8 +120,20 @@ void test("the configured Satteri feature pipeline composes correctly", async ()
   assert.match(html, /class="sidenote"/)
 })
 
+void test("repeated headings are numbered only within the same page", () => {
+  for (const project of ["hrs", "wasa-chat"]) {
+    const { html } = markdownToHtml("## Overview\n\n## Overview", {
+      hastPlugins: headingPlugins,
+      fileURL: new URL(`file:///content/projects/${project}.md`),
+    })
+    assert.match(html, /href="#overview"/)
+    assert.match(html, /id="overview"/)
+    assert.match(html, /id="overview-1"/)
+  }
+})
+
 void test("subpost heading namespaces reset for every document", () => {
-  const hastPlugins = [headingNamespace, headingAnchors]
+  const hastPlugins = headingPlugins
   const first = markdownToHtml("## Repeated\n\n## Repeated", {
     hastPlugins,
     fileURL: new URL("file:///content/blog/series/first.md"),

@@ -49,7 +49,9 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
   <body>
     <a class="skip-link" href="#main-content">{ui.skipToContent}</a>
     <MenuBar>
-      <Header languageHref={languageHref} />
+      <Header
+        languageHref={metadata.type === "article" && !hasTranslation ? undefined : languageHref}
+      />
       {Astro.slots.has("toc-header") && (
           <slot name="toc-header" />
         )}
@@ -76,6 +78,24 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
     <ImageViewer />
     <BackToTop />
     <Footer />
+    <script>
+      // Text inputs can match :focus-visible even when tapped.
+      document.addEventListener(
+        "pointerdown",
+        () => {
+          document.documentElement.setAttribute("data-pointer-focus", "")
+        },
+        true,
+      )
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Tab")
+            document.documentElement.removeAttribute("data-pointer-focus")
+        },
+        true,
+      )
+    </script>
   </body>
 </html>
 

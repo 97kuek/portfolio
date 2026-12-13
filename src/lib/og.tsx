@@ -71,8 +71,9 @@ export async function renderPostImage({
     0,
   )
   const fit = Math.floor((width - 128) / ems)
-  const titleSize = profile ? 76 : fit >= 44 ? Math.min(fit, 56) : 56
+  let titleSize = profile ? 76 : fit >= 42 ? Math.min(fit, 56) : 56
   let textHeight = 0
+  let titleHeight = 0
   const render = (size: number) =>
     satori(
       <div
@@ -100,7 +101,10 @@ export async function renderPostImage({
             width: profile ? 540 : width - 128,
           }}
         >
-          <div style={{ fontSize: size, fontWeight: 700, lineHeight: 1.15 }}>
+          <div
+            id="card-title"
+            style={{ fontSize: size, fontWeight: 700, lineHeight: 1.15 }}
+          >
             {title}
           </div>
           <div
@@ -119,6 +123,7 @@ export async function renderPostImage({
         height,
         onNodeDetected(node) {
           if (node.props.id === "caption") textHeight = node.height
+          if (node.props.id === "card-title") titleHeight = node.height
         },
         fonts: [
           { name: "DM Sans", data: regularFont, weight: 400, style: "normal" },
@@ -140,6 +145,16 @@ export async function renderPostImage({
     )
 
   let svg = await render(titleSize)
+  // Mixed scripts can wrap the final character despite the width estimate.
+  while (
+    !profile &&
+    fit >= 42 &&
+    titleHeight > titleSize * 1.5 &&
+    titleSize > 40
+  ) {
+    titleSize -= 2
+    svg = await render(titleSize)
+  }
   for (
     let size = titleSize - 4;
     textHeight > (profile ? 162 : 188) && size >= 28;

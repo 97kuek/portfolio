@@ -25,6 +25,8 @@ const ui = getUIStrings(locale)
   data-anonymous={ui.commentNamePlaceholder}
   data-empty={ui.commentEmpty}
   data-load-failed={ui.commentLoadFailed}
+  data-retry={ui.commentRetry}
+  data-load-older={ui.commentLoadOlder}
   data-failed={ui.commentFailed}
   data-pending={ui.commentPending}
   data-rate-limited={ui.commentRateLimited}
@@ -48,45 +50,42 @@ const ui = getUIStrings(locale)
   ></p>
 
   <noscript>{ui.commentUnavailable}</noscript>
-  <details hidden>
-    <summary>{ui.writeComment}</summary>
-    <form class="comment-form" data-form method="post">
-      <label class="comment-field">
-        <span>{ui.commentName}</span>
-        <input
-          type="text"
-          name="author"
-          maxlength={COMMENT_AUTHOR_MAX_LENGTH}
-          autocomplete="nickname"
-          placeholder={ui.commentNamePlaceholder}
-        >
-      </label>
-      <label class="comment-field">
-        <span>{ui.commentBody}</span>
-        <textarea
-          name="body"
-          rows="4"
-          maxlength={COMMENT_MAX_LENGTH}
-          required
-          aria-describedby="comment-error"
-          placeholder={ui.commentPlaceholder}
-        ></textarea>
-      </label>
-      <p id="comment-error" role="alert" hidden>{ui.commentRequired}</p>
-      <div class="comment-actions">
-        <Link
-          href={localizedPath("/privacy", locale)}
-          class="comment-privacy"
-          underline
-        >
-          {ui.commentPrivacy}
-        </Link>
-        <button type="submit" disabled class="comment-submit">
-          {ui.commentSubmit}
-        </button>
-      </div>
-    </form>
-  </details>
+  <form class="comment-form" data-form method="post" hidden>
+    <label class="comment-field">
+      <span>{ui.commentName}</span>
+      <input
+        type="text"
+        name="author"
+        maxlength={COMMENT_AUTHOR_MAX_LENGTH}
+        autocomplete="nickname"
+        placeholder={ui.commentNamePlaceholder}
+      >
+    </label>
+    <label class="comment-field">
+      <span>{ui.commentBody}</span>
+      <textarea
+        name="body"
+        rows="4"
+        maxlength={COMMENT_MAX_LENGTH}
+        required
+        aria-describedby="comment-error"
+        placeholder={ui.commentPlaceholder}
+      ></textarea>
+    </label>
+    <p id="comment-error" role="alert" hidden>{ui.commentRequired}</p>
+    <div class="comment-actions">
+      <Link
+        href={localizedPath("/privacy", locale)}
+        class="comment-privacy"
+        underline
+      >
+        {ui.commentPrivacy}
+      </Link>
+      <button type="submit" disabled class="comment-submit">
+        {ui.commentSubmit}
+      </button>
+    </div>
+  </form>
 </post-comments>
 
 <style>
@@ -119,20 +118,11 @@ const ui = getUIStrings(locale)
     font-size: var(--step--1);
   }
 
-  details,
   .comment-form,
   .comment-field,
   .comment-field :is(input, textarea) {
     min-inline-size: 0;
     max-inline-size: 100%;
-  }
-
-  summary {
-    color: var(--accent);
-    cursor: pointer;
-    width: fit-content;
-    padding-block: var(--space-2xs);
-    font-size: var(--step--1);
   }
 
   #comment-error {
@@ -165,11 +155,6 @@ const ui = getUIStrings(locale)
     color: var(--foreground);
     font: inherit;
     font-size: var(--step-0);
-  }
-
-  .comment-field :is(input, textarea):focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
   }
 
   .comment-field textarea {
@@ -250,19 +235,12 @@ const ui = getUIStrings(locale)
 </style>
 
 <script>
+  import { readDraft, saveDraft } from "./comment-drafts"
   import type {
     CommentPage,
     CommentPostResponse,
     PublicComment,
   } from "@/lib/interactions"
-
-  interface Draft {
-    author: string
-    body: string
-  }
-
-  // Keep drafts within this tab; storage may be unavailable in private contexts.
-  const drafts = new Map<string, Draft>()
 
   class PostComments extends HTMLElement {
     private target = ""
@@ -271,48 +249,12 @@ const ui = getUIStrings(locale)
     private form: HTMLFormElement | null = null
     private submit: HTMLButtonElement | null = null
     private events?: AbortController
+    private postRevision = 0
+    private lastSuccessfulPost = 0
     private comments = new Map<number, PublicComment>()
     private oldestId: number | null = null
     private nextCursor: number | null = null
     private loadMore: HTMLButtonElement | null = null
-
-    private get draftKey() {
-      return `comment-draft:${this.target}`
-    }
-
-    private readDraft(): Draft | undefined {
-      try {
-        const value = JSON.parse(
-          sessionStorage.getItem(this.draftKey) ?? "null",
-        )
-        if (
-          value &&
-          typeof value.author === "string" &&
-          typeof value.body === "string"
-        )
-          return value
-      } catch {
-        // Fall back to memory when storage is blocked or corrupt.
-      }
-      return drafts.get(this.draftKey)
-    }
-
-    private saveDraft() {
-      if (!this.form) return
-      const data = new FormData(this.form)
-      const draft = {
-        author: String(data.get("author") ?? ""),
-        body: String(data.get("body") ?? ""),
-      }
-      drafts.set(this.draftKey, draft)
-      try {
-        if (draft.author || draft.body)
-          sessionStorage.setItem(this.draftKey, JSON.stringify(draft))
-        else sessionStorage.removeItem(this.draftKey)
-      } catch {
-        // In-memory drafts still survive client-side navigation.
-      }
-    }
 
     connectedCallback() {
       this.target = this.dataset.target ?? ""
@@ -326,14 +268,13 @@ const ui = getUIStrings(locale)
       this.events?.abort()
       this.events = new AbortController()
       const { signal } = this.events
-      const draft = this.readDraft()
+      const draft = readDraft(this.target)
       if (draft) {
         this.form.querySelector<HTMLInputElement>("[name=author]")!.value =
           draft.author
         this.form.querySelector<HTMLTextAreaElement>("[name=body]")!.value =
           draft.body
       }
-      const editor = this.querySelector("details")!
       const body = this.form.querySelector("textarea")!
       const message = this.form.querySelector<HTMLElement>("#comment-error")!
       const validate = () => {
@@ -347,7 +288,7 @@ const ui = getUIStrings(locale)
         "input",
         () => {
           if (!message.hidden) validate()
-          this.saveDraft()
+          if (this.form) saveDraft(this.target, this.form)
         },
         { signal },
       )
@@ -364,8 +305,7 @@ const ui = getUIStrings(locale)
         { signal },
       )
       if (this.submit) this.submit.disabled = false
-      editor.open = Boolean(draft?.author || draft?.body)
-      editor.hidden = false
+      this.form.hidden = false
       this.loadMore?.addEventListener(
         "click",
         () => this.load(this.nextCursor),
@@ -386,22 +326,21 @@ const ui = getUIStrings(locale)
 
     private setCursor(cursor: number | null) {
       this.nextCursor = cursor
-      if (this.loadMore) this.loadMore.hidden = cursor === null
+      if (!this.loadMore) return
+      this.loadMore.hidden = cursor === null
+      this.loadMore.textContent = this.dataset.loadOlder ?? ""
     }
 
     /** Comment text is visitor input, so it only ever reaches the DOM as text. */
-    private render(incoming: PublicComment[]) {
+    private render(incoming: PublicComment[], updateStatus = true) {
       if (!this.list) return
       for (const comment of incoming) this.comments.set(comment.id, comment)
       const comments = [...this.comments.values()].sort((a, b) => a.id - b.id)
       this.oldestId = comments[0]?.id ?? null
       this.list.replaceChildren()
 
-      if (comments.length === 0) {
-        this.setStatus(this.dataset.empty ?? null)
-        return
-      }
-      this.setStatus(null)
+      if (updateStatus)
+        this.setStatus(comments.length ? null : (this.dataset.empty ?? null))
 
       const formatter = new Intl.DateTimeFormat(this.dataset.locale, {
         dateStyle: "medium",
@@ -439,37 +378,45 @@ const ui = getUIStrings(locale)
     }
 
     private async load(before: number | null = null) {
-      const label = this.loadMore?.textContent ?? ""
+      const signal = this.events?.signal
+      const revision = this.postRevision
+      // A successful POST includes the first page. Older pages are still useful.
+      const obsolete = () =>
+        signal?.aborted ||
+        (before === null && this.lastSuccessfulPost > revision)
       if (this.loadMore) {
         this.loadMore.disabled = true
-        this.loadMore.textContent = this.dataset.loading ?? label
+        this.loadMore.textContent = this.dataset.loading ?? ""
       }
       try {
         const query = new URLSearchParams({ target: this.target })
         if (before !== null) query.set("before", String(before))
-        const response = await fetch(`${this.dataset.endpoint}?${query}`)
+        const response = await fetch(`${this.dataset.endpoint}?${query}`, {
+          signal,
+        })
         if (!response.ok) throw new Error(String(response.status))
         const data = (await response.json()) as CommentPage
-        this.render(data.comments)
+        if (obsolete()) return
         this.setCursor(data.nextCursor ?? null)
+        this.render(data.comments, revision === this.postRevision)
       } catch {
-        this.setStatus(this.dataset.loadFailed ?? null)
-      } finally {
+        if (obsolete()) return
+        if (revision === this.postRevision)
+          this.setStatus(this.dataset.loadFailed ?? null)
         if (this.loadMore) {
-          this.loadMore.disabled = false
-          this.loadMore.textContent = label
+          this.loadMore.hidden = false
+          this.loadMore.textContent = this.dataset.retry ?? ""
         }
+      } finally {
+        if (!signal?.aborted && this.loadMore) this.loadMore.disabled = false
       }
     }
 
     private async post() {
       if (!this.form) return
 
-      const data = new FormData(this.form)
-      const body = String(data.get("body") ?? "").trim()
-
-      this.saveDraft()
-      const submittedDraft = this.readDraft()
+      const submittedDraft = saveDraft(this.target, this.form)
+      let succeeded = false
       const submitLabel = this.dataset.submit ?? ""
       if (this.submit) {
         this.submit.disabled = true
@@ -482,13 +429,14 @@ const ui = getUIStrings(locale)
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             target: this.target,
-            author: String(data.get("author") ?? "").trim() || undefined,
-            body,
+            author: submittedDraft.author.trim() || undefined,
+            body: submittedDraft.body.trim(),
           }),
         })
 
         if (response.ok) {
           const payload = (await response.json()) as CommentPostResponse
+          succeeded = true
           // A failed initial GET must not prevent paging after a successful
           // post. Keep the older cursor when earlier pages are already loaded.
           if (
@@ -499,13 +447,13 @@ const ui = getUIStrings(locale)
           }
           this.render(payload.comments)
           // Do not erase text edited while the request was in flight.
-          const currentDraft = this.readDraft()
+          const currentDraft = readDraft(this.target)
           if (
-            currentDraft?.author === submittedDraft?.author &&
-            currentDraft?.body === submittedDraft?.body
+            currentDraft?.author === submittedDraft.author &&
+            currentDraft.body === submittedDraft.body
           ) {
             this.form.reset()
-            this.saveDraft()
+            saveDraft(this.target, this.form)
           }
           if (payload.pending) this.setStatus(this.dataset.pending ?? null)
         } else {
@@ -518,6 +466,8 @@ const ui = getUIStrings(locale)
       } catch {
         this.setStatus(this.dataset.failed ?? null)
       } finally {
+        this.postRevision++
+        if (succeeded) this.lastSuccessfulPost = this.postRevision
         if (this.submit) {
           this.submit.disabled = false
           this.submit.textContent = submitLabel

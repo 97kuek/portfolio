@@ -8,6 +8,8 @@ import { getSiteLocale, type SiteLocale } from "./i18n.ts"
  */
 const UI_STRINGS = {
   en: {
+    switchLanguage: "JA · Switch to Japanese",
+    singleLanguage: "English only",
     backToTop: "Back to top",
     footnotes: "Footnotes",
     footnoteBackref: "Back to reference {n}",
@@ -37,7 +39,6 @@ const UI_STRINGS = {
     },
     example: "Sample answer",
     printExperience: "Print or save as PDF",
-    writeComment: "Write a comment",
     commentRequired: "Enter a comment before posting.",
     commentUnavailable: "Enable JavaScript to post a comment.",
     imageControls:
@@ -46,6 +47,7 @@ const UI_STRINGS = {
     commentEmpty: "No comments yet. Be the first.",
     commentFailed: "Could not post the comment. Please try again.",
     commentLoadFailed: "Comments could not be loaded.",
+    commentRetry: "Retry loading comments",
     commentLoadOlder: "Load earlier comments",
     commentLoading: "Loading…",
     commentName: "Name (optional)",
@@ -64,8 +66,6 @@ const UI_STRINGS = {
     imageViewer: "Image viewer",
     imageLoadFailed: "The image could not be loaded.",
     copyEmail: "Copy email address",
-    subscribeRss: "Subscribe via RSS",
-    copyFeedUrl: "Copy feed URL",
     copyPostUrl: "Copy post URL",
     copyUrl: "Copy URL",
     copied: "Copied!",
@@ -95,12 +95,6 @@ const UI_STRINGS = {
     published: "Published",
     readingProgress: "Reading progress",
     relatedPosts: "Related posts",
-    reactionInsight: "Insightful",
-    reactionLike: "Like",
-    reactionCount: "{label}: {count}",
-    reactionLoadFailed: "Could not load reactions. Try reloading the page.",
-    reactionFailed: "Could not send your reaction. Please try again.",
-    reactions: "Reactions",
     readingTime: (minutes: number) => `${minutes} min read`,
     pronunciationGuide: "How to pronounce my name",
     playPronunciation: (name: string) => `Play the pronunciation of ${name}`,
@@ -136,6 +130,8 @@ const UI_STRINGS = {
     updated: "Updated",
   },
   ja: {
+    switchLanguage: "EN · 英語に切り替える",
+    singleLanguage: "日本語のみ",
     backToTop: "ページ上部へ戻る",
     footnotes: "脚注",
     footnoteBackref: "参照{n}に戻る",
@@ -165,7 +161,6 @@ const UI_STRINGS = {
     },
     example: "回答例",
     printExperience: "印刷・PDF保存",
-    writeComment: "コメントを書く",
     commentRequired: "コメントを入力してください。",
     commentUnavailable: "コメントの投稿にはJavaScriptが必要です。",
     imageControls:
@@ -175,6 +170,7 @@ const UI_STRINGS = {
     commentFailed:
       "コメントを送信できませんでした。時間をおいて再度お試しください。",
     commentLoadFailed: "コメントを読み込めませんでした。",
+    commentRetry: "コメントを再読み込み",
     commentLoadOlder: "以前のコメントを読み込む",
     commentLoading: "読み込み中…",
     commentName: "お名前（任意）",
@@ -192,8 +188,6 @@ const UI_STRINGS = {
     imageViewer: "画像ビューア",
     imageLoadFailed: "画像を読み込めませんでした。",
     copyEmail: "メールアドレスをコピー",
-    subscribeRss: "RSSで購読",
-    copyFeedUrl: "フィードURLをコピー",
     copyPostUrl: "記事のURLをコピー",
     copyUrl: "URLをコピー",
     copied: "コピーしました",
@@ -223,14 +217,6 @@ const UI_STRINGS = {
     published: "公開日",
     readingProgress: "読み進めた割合",
     relatedPosts: "関連記事",
-    reactionInsight: "なるほど",
-    reactionLike: "いいね",
-    reactionCount: "{label}: {count}件",
-    reactionLoadFailed:
-      "リアクションを読み込めませんでした。ページを再読み込みしてください。",
-    reactionFailed:
-      "リアクションを送信できませんでした。もう一度お試しください。",
-    reactions: "リアクション",
     readingTime: (minutes: number) => `約${minutes}分で読めます`,
     pronunciationGuide: "名前の読み方",
     playPronunciation: (name: string) => `${name}の読み方を再生`,

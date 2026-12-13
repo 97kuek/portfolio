@@ -7,7 +7,6 @@ import CommonLayout from "@/layouts/CommonLayout.astro"
 import ArticleBody from "@/components/base/ArticleBody.astro"
 import CoverImage from "@/components/base/CoverImage.astro"
 import Comments from "@/components/interactions/Comments.astro"
-import Reactions from "@/components/interactions/Reactions.astro"
 import TOCHeader from "@/components/toc/TOCHeader.astro"
 import DateRange from "@/components/base/DateRange"
 import ProjectLinks from "@/components/projects/ProjectLinks.astro"
@@ -41,10 +40,8 @@ const { Content, headings } = await render(project)
 const tocHeadings = processRawHeadings(headings, SITE.tocMaxDepth)
 const showToc = tocHeadings.length >= MIN_TOC_HEADINGS
 const links = getProjectLinks(project)
-const target = interactionTarget(
-  "projects",
-  getContentSlug(project.id, project.data),
-)
+const slug = getContentSlug(project.id, project.data)
+const target = interactionTarget("projects", slug)
 
 const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
 ---
@@ -72,7 +69,7 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
     <CoverImage
       image={image}
       alt={imageAlt}
-      seed={getContentSlug(project.id, project.data)}
+      seed={slug}
       widths={COVER_WIDTHS}
       sizes={COVER_SIZES}
       loading="eager"
@@ -87,8 +84,6 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
         <p>{skills.join(" · ")}</p>
       </section>
     )}
-
-  <div data-pagefind-ignore><Reactions target={target} /></div>
 
   <div data-pagefind-ignore><Comments target={target} /></div>
 

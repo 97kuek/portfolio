@@ -76,7 +76,6 @@ for (const locale of ["", "/en"]) {
           "comment-4",
         ])
         await expect(older).toBeHidden()
-        await page.locator("post-comments summary").click()
         await page
           .locator('textarea[name="body"]')
           .fill("<script>literal text</script>")
@@ -95,7 +94,6 @@ for (const locale of ["", "/en"]) {
         await page.goto(`${locale}/blog/hello`)
         const author = page.locator('input[name="author"]')
         const body = page.locator('textarea[name="body"]')
-        await page.locator("post-comments summary").click()
         await author.fill("Reader")
         await body.fill("An unfinished comment")
         for (let i = 0; i < 2; i++) {
@@ -154,7 +152,6 @@ for (const locale of ["", "/en"]) {
           })
         })
         const body = page.locator('textarea[name="body"]')
-        await page.locator("post-comments summary").click()
         await body.fill("First draft")
         await page.locator(".comment-submit").click()
         await expect(page.locator(".comment-submit")).toBeDisabled()
@@ -166,39 +163,30 @@ for (const locale of ["", "/en"]) {
         await expect(body).toHaveValue("Keep this newer draft")
       })
 
-      test("reaction failures are visible and announced, with retry recovery", async ({
+      test("articles and projects show comments directly without loading reactions", async ({
         page,
       }) => {
-        await page.route("**/api/reactions**", (route) =>
-          route.fulfill({ status: 503, json: {} }),
-        )
-        await page.goto(`${locale}/blog/hello`)
-        const status = page.locator("[data-reaction-status]")
-        await expect(status).toContainText(
-          locale ? "Could not load" : "読み込めません",
-        )
-        await expect(status).not.toHaveClass("sr-only")
-        await expect(status).toHaveAttribute("role", "status")
-        await expect(status).toHaveAttribute("aria-live", "polite")
-        const button = page.locator('.reaction[data-kind="like"]')
-        for (const networkError of [false, true]) {
-          if (networkError)
-            await page.route("**/api/reactions**", (route) => route.abort())
-          await button.click()
-          await expect(status).toContainText(
-            locale ? "Could not send" : "送信できません",
-          )
-          await expect(status).not.toHaveClass("sr-only")
-          await expect(button).toBeEnabled()
-          await expect(button).toHaveAttribute("aria-pressed", "false")
+        const requests: string[] = []
+        page.on("request", (request) => {
+          if (new URL(request.url()).pathname === "/api/reactions")
+            requests.push(request.url())
+        })
+        for (const path of ["/blog/hello", "/projects/wasa-chat"]) {
+          await page.goto(locale + path)
+          const name = page.locator('post-comments input[name="author"]')
+          const body = page.locator("post-comments textarea")
+          await expect(body).toBeVisible()
+          await expect(page.locator("post-reactions, .reaction")).toHaveCount(0)
+          await name.click()
+          await expect(name).toBeFocused()
+          await expect(name).toHaveCSS("outline-style", "none")
+          await page.keyboard.press("Tab")
+          await expect(body).toBeFocused()
+          await expect(body).toHaveCSS("outline-style", "solid")
+          await body.click()
+          await expect(body).toHaveCSS("outline-style", "none")
         }
-        await page.route("**/api/reactions**", (route) =>
-          route.fulfill({ json: { counts: { like: 1 }, mine: ["like"] } }),
-        )
-        await button.click()
-        await expect(button).toHaveAttribute("aria-pressed", "true")
-        await expect(status).toHaveClass("sr-only")
-        await expect(status).toContainText("1")
+        expect(requests).toEqual([])
       })
 
       test("copy recovers from repeated clicks, denial, and navigation during a pending copy", async ({
@@ -235,7 +223,6 @@ for (const locale of ["", "/en"]) {
           navigator.clipboard.writeText = () => new Promise(() => {})
         })
         await copy.click()
-        await page.locator("post-comments summary").click()
         await page.locator(".comment-privacy").click()
         await expect(page).toHaveURL(new RegExp(`${locale}/privacy/?$`))
         await page.goBack()

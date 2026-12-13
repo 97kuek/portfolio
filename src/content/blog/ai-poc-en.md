@@ -2,7 +2,7 @@
 lang: "en"
 routeSlug: "ai-poc"
 title: "What AI Engineers Should Consider During a PoC"
-description: "Why I spend so much time learning how people work during a proof of concept, and how that shapes the decision to proceed."
+description: "Six months into my first AI engineering role, I finished a PoC. Here’s what I learned about gathering the evidence a client needs to decide whether to proceed."
 createdAt: 2026-12-12
 updatedAt: 2026-12-13
 draft: false
@@ -16,23 +16,27 @@ image: "../../assets/photos/ai-poc.png"
 stage: "evergreen"
 ---
 
-Looking back at the proofs of concept I've worked on as an AI engineer, the projects that went on to the next phase tended to be the ones where we spent a lot of time asking people about their day-to-day work.
+I've been working as an AI engineer for about six months. I've had the chance to sit in on several projects at my company, and the other day I wrapped up the PoC phase of a project I was responsible for.
 
-Why spend so much of a technical feasibility study on interviews? For me, the answer goes back to what we promised the client in the proposal.
+As a new engineer, I had my hands full getting the evaluation right. All I could think about was improving accuracy. Watching other teams work and seeing my own project through changed my mind about what mattered most.
+
+**The goal of a PoC is to give the client enough evidence to decide whether to move forward.** The model's accuracy is one piece of that evidence.
+
+I'm writing down what I want to remember the next time I interview a client, run an evaluation or present the results.
 
 ## What the proposal promises and what the PoC has to establish
 
-Early conversations with a client often reach well into the future. How many hours could the team save each month? What could they do with that time?
+A proof of concept (PoC) is a small trial to find out whether an idea is feasible and likely to deliver the expected benefits before committing to full development.
 
 The projects I've worked on have broadly followed this sequence.
 
 **Proposal → Proof of concept (PoC) → Requirements → Design → Development → Operations**
 
+Early conversations with a client often reach well into the future. How many hours could the team save each month? What could they do with that time?
+
 During the PoC, I want to establish the conditions under which the change we proposed is possible. My first question is **what would the client need to know to start defining requirements?**
 
 Accuracy is part of that answer. If we promised to save time, I also want to know which steps people can skip once accuracy improves and how long the remaining work will take.
-
-Sometimes we need another PoC. Before starting one, I look back at what the first trial established and which unanswered question kept the client from making a decision.
 
 ## Let the work determine what to test
 
@@ -48,9 +52,7 @@ https://97kuek.pages.dev/en/blog/prompt-engineering
 
 ## Measure whether the result is usable
 
-### Choose units the client can act on
-
-Suppose the model gets 990 of 1,000 fields right across 100 forms with ten fields each. That's 99% field accuracy. How many forms can the operator skip reviewing?
+<span id="choose-units-the-client-can-act-on">Suppose the model gets 990 of 1,000 fields right across 100 forms with ten fields each.</span> That's 99% field accuracy. How many forms can the operator skip reviewing?
 
 If all ten errors occur on one form, one form needs correcting. If they occur on ten different forms, ten need correcting. Unless we can identify those forms in advance, the operator still has to open all 100 in either case.
 

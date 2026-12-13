@@ -3,7 +3,7 @@ export interface Props {
   class?: string
   align?: "start" | "end" | "center"
   sideOffset?: number
-  id?: string
+  id: string
   open?: boolean
 }
 
@@ -11,7 +11,7 @@ const {
   class: className,
   align = "start",
   sideOffset = 4,
-  id = `dropdown-${Math.random().toString(36).substring(2, 9)}`,
+  id,
   open = false,
   ...rest
 } = Astro.props

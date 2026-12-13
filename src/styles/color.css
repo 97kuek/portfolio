@@ -47,6 +47,10 @@
   }
 }
 
+:root[data-pointer-focus] :is(input, textarea, select):focus {
+  outline: none;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);

@@ -1,4 +1,23 @@
+import type { MarkdownHeading } from "astro"
 import { DEFAULT_LOCALE, localizedPath, type SiteLocale } from "./i18n.ts"
+
+type Heading = Pick<MarkdownHeading, "depth" | "slug">
+
+/** If outlines differ, only match top-level sections with equal counts. */
+export function translatedHeadingPairs(
+  source: Heading[],
+  translation: Heading[],
+): [string, string][] | undefined {
+  const sameOutline =
+    source.length === translation.length &&
+    source.every(({ depth }, i) => depth === translation[i].depth)
+  const sections = (headings: Heading[]) =>
+    sameOutline ? headings : headings.filter(({ depth }) => depth === 2)
+  const from = sections(source)
+  const to = sections(translation)
+  if (!from.length || from.length !== to.length) return
+  return from.map(({ slug }, i) => [slug, to[i].slug])
+}
 
 /**
  * Bilingual collections keep one file per language, distinguished by a `lang`

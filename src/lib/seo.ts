@@ -12,6 +12,7 @@ import {
 import {
   DEFAULT_LOCALE,
   getLocaleTag,
+  getOtherLocale,
   getSiteLocale,
   localizedPath,
   stripLocalePrefix,
@@ -61,7 +62,7 @@ export async function getPageMetadata(
   origin: URL,
 ) {
   const locale = getSiteLocale(pathname)
-  const otherLocale = locale === "ja" ? "en" : "ja"
+  const otherLocale = getOtherLocale(locale)
   const siteName = getDisplayName(locale)
   const otherName = getDisplayName(otherLocale)
   const type = page.type ?? "website"

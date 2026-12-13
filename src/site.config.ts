@@ -85,9 +85,7 @@ export const NAV_LINKS: LinkConfig[] = [
 ]
 
 export const FOOTER: FooterConfig = {
-  credits: true,
-  sourceCode: "https://github.com/97kuek/portfolio",
-  sourceContent: "https://github.com/97kuek/portfolio/tree/main/src/content",
+  credits: false,
   footerLinks: [],
 }
 
