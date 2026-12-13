@@ -15,9 +15,14 @@ concurrency:
 
 jobs:
   scope:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
+      browser_verified: ${{ steps.browser.outputs.verified }}
+      browser_step: ${{ steps.browser.outputs.step_name }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,6 +35,14 @@ jobs:
       - name: Classify changes and check documentation whitespace
         id: scope
         run: node scripts/ci-scope.mjs
+
+      - name: Check browser coverage for this tree
+        id: browser
+        if: steps.scope.outputs.docs_only != 'true'
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+        run: node scripts/ci-browser.mjs
 
   check:
     needs: scope
@@ -94,11 +107,11 @@ jobs:
         run: pnpm test:links
 
       - name: Install browser
-        if: needs.scope.outputs.docs_only != 'true'
+        if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Browser regression tests
-        if: needs.scope.outputs.docs_only != 'true'
+      - name: ${{ needs.scope.outputs.browser_step || 'Browser regression tests' }}
+        if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
         run: pnpm test:browser
 
       - name: Save validated site

@@ -109,7 +109,13 @@ and skips the build, browser tests, and deployment. Article Markdown under
 `src/content/`, `.pages.yml`, and all other files still require full validation.
 Missing or uncertain change history also requires full validation. The `check`
 job remains present in both paths so required checks can use the same name.
-Deployment publishes that same output using a Pages-scoped token. Apply D1
+On a two-parent merge into `main`, CI reuses the browser test result only
+when the first parent matches the previous main tip and the second parent
+has a successful same-repository PR run of `ci.yml`. The successful browser
+step must name the exact Git tree checked out on main. An unavailable result,
+a different tree, a direct push, or a manual run triggers fresh browser tests.
+Main always builds the site again and runs the other checks. Deployment uses
+only the artifact from that main run and a Pages-scoped token. Apply D1
 migrations through the CLI before deploying code that needs a schema change;
 the deployment workflow does not modify the database.
 Pull requests only validate. To deploy manually in GitHub Actions, run the CI

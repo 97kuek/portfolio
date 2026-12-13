@@ -1,3 +1,4 @@
+import { verifiedBrowserRun } from "../scripts/ci-browser.mjs"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import {
@@ -168,4 +169,78 @@ void test("documentation whitespace errors fail the cheap check", (t) => {
   const result = repo.classify("push", { before: repo.base, after: head })
   assert.equal(result.status, 1)
   assert.match(result.stderr, /Documentation whitespace check failed/)
+})
+
+void test("only reuse a completed PR browser suite on the exact same merge tree", async () => {
+  const base = "a".repeat(40)
+  const head = "b".repeat(40)
+  const tree = "c".repeat(40)
+  const repository = "example/site"
+  const push = {
+    event: "push",
+    ref: "refs/heads/main",
+    before: base,
+    parents: [base, head],
+    tree,
+    repository,
+  }
+  const run = {
+    id: 123,
+    event: "pull_request",
+    path: ".github/workflows/ci.yml",
+    head_sha: head,
+    head_repository: { full_name: repository },
+    conclusion: "success",
+  }
+  const step = {
+    name: `Browser regression tests (${tree})`,
+    conclusion: "success",
+  }
+  const job = { name: "check", conclusion: "success", steps: [step] }
+  const api =
+    (candidate = run, check = job) =>
+    async (endpoint) =>
+      endpoint === "runs/123/jobs"
+        ? { jobs: [check] }
+        : { workflow_runs: [candidate] }
+  assert.equal(await verifiedBrowserRun(push, api()), 123)
+  for (const change of [
+    { tree: base },
+    { before: head },
+    { parents: [base] },
+    { parents: [base, head, head] },
+    { ref: "refs/heads/other" },
+    { event: "pull_request" },
+    { event: "workflow_dispatch" },
+  ])
+    assert.equal(
+      await verifiedBrowserRun({ ...push, ...change }, api()),
+      undefined,
+    )
+  for (const change of [
+    { event: "push" },
+    { head_sha: base },
+    { head_repository: { full_name: "fork/site" } },
+    { path: ".github/workflows/other.yml" },
+    { conclusion: "failure" },
+  ])
+    assert.equal(
+      await verifiedBrowserRun(push, api({ ...run, ...change })),
+      undefined,
+    )
+  for (const change of [
+    { conclusion: "failure" },
+    { steps: [] },
+    { steps: [{ ...step, conclusion: "skipped" }] },
+  ])
+    assert.equal(
+      await verifiedBrowserRun(push, api(run, { ...job, ...change })),
+      undefined,
+    )
+  assert.equal(
+    await verifiedBrowserRun(push, async () => {
+      throw new Error("offline")
+    }),
+    undefined,
+  )
 })
