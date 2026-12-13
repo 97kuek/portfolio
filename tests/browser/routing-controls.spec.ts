@@ -171,7 +171,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       const heading = page.locator("prose-content h2").nth(2)
       await heading.scrollIntoViewIfNeeded()
       await expect(top).toBeVisible()
-      await page.locator("post-comments summary").click()
       await page.locator(".comment-form").scrollIntoViewIfNeeded()
       await expect(page.locator(".comment-submit")).toBeVisible()
       await expect(top).toBeHidden()

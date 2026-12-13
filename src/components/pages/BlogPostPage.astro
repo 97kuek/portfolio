@@ -12,7 +12,6 @@ import ContentList from "@/components/base/ContentList.astro"
 import AuthorProfile from "@/components/blog/AuthorProfile.astro"
 import ShareActions from "@/components/blog/ShareActions.astro"
 import Comments from "@/components/interactions/Comments.astro"
-import Reactions from "@/components/interactions/Reactions.astro"
 import TOCHeader from "@/components/toc/TOCHeader.astro"
 import { getPostDetails } from "@/lib/blog/listing"
 import type { Post } from "@/lib/blog/types"
@@ -91,8 +90,6 @@ const ui = getUIStrings(locale)
     </div>}
 
     <ArticleBody><Content /></ArticleBody>
-
-    <div data-pagefind-ignore><Reactions target={target} /></div>
 
     <div data-pagefind-ignore>
       <ShareActions

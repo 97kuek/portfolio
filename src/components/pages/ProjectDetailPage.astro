@@ -7,7 +7,6 @@ import CommonLayout from "@/layouts/CommonLayout.astro"
 import ArticleBody from "@/components/base/ArticleBody.astro"
 import CoverImage from "@/components/base/CoverImage.astro"
 import Comments from "@/components/interactions/Comments.astro"
-import Reactions from "@/components/interactions/Reactions.astro"
 import TOCHeader from "@/components/toc/TOCHeader.astro"
 import DateRange from "@/components/base/DateRange"
 import ProjectLinks from "@/components/projects/ProjectLinks.astro"
@@ -85,8 +84,6 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
         <p>{skills.join(" · ")}</p>
       </section>
     )}
-
-  <div data-pagefind-ignore><Reactions target={target} /></div>
 
   <div data-pagefind-ignore><Comments target={target} /></div>
 

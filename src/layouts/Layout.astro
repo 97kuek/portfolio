@@ -78,6 +78,24 @@ const { hasTranslation, languageHref } = await getLanguageLinks(
     <ImageViewer />
     <BackToTop />
     <Footer />
+    <script>
+      // Text inputs can match :focus-visible even when tapped.
+      document.addEventListener(
+        "pointerdown",
+        () => {
+          document.documentElement.setAttribute("data-pointer-focus", "")
+        },
+        true,
+      )
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Tab")
+            document.documentElement.removeAttribute("data-pointer-focus")
+        },
+        true,
+      )
+    </script>
   </body>
 </html>
 

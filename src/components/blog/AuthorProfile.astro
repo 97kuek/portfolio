@@ -1,13 +1,10 @@
 ---
 import { Image } from "astro:assets"
-import Icon from "@/components/base/Icon.astro"
 import Link from "@/components/base/Link.astro"
-import FeedSubscribe from "./FeedSubscribe.astro"
 import { getDisplayName, getTagline } from "@/components/profile/helper"
 import { portrait } from "@/components/profile/portrait"
 import ProfileLinks from "@/components/profile/ProfileLinks.astro"
 import { getSiteLocale, localizedPath } from "@/lib/i18n"
-import { SECTIONS, sectionLabel, sectionPath } from "@/lib/sections"
 
 const locale = getSiteLocale(Astro.url.pathname)
 ---
@@ -22,17 +19,6 @@ const locale = getSiteLocale(Astro.url.pathname)
     <span><strong>{getDisplayName(locale)}</strong>{getTagline(locale)}</span>
   </Link>
   <ProfileLinks location="author" />
-  <div class="author-actions">
-    <Link
-      href={sectionPath("projects", locale)}
-      underline
-      data-journey="projects"
-    >
-      <Icon name={SECTIONS.projects.icon} />
-      {sectionLabel("projects", locale)}
-    </Link>
-    <FeedSubscribe />
-  </div>
 </aside>
 <style>
   .author-profile {
@@ -47,19 +33,6 @@ const locale = getSiteLocale(Astro.url.pathname)
     display: flex;
     align-items: center;
     gap: var(--space-s);
-  }
-  .author-actions {
-    display: flex;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-s);
-  }
-  .author-actions > :global(a) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    min-block-size: var(--control-size);
   }
   img {
     inline-size: 3.5rem;

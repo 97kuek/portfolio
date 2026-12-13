@@ -12,7 +12,6 @@ test("a failed initial read can be retried without losing the draft", async ({
   })
   await page.goto("/blog/hello")
   const body = page.locator('textarea[name="body"]')
-  await page.locator("post-comments summary").click()
   await body.fill("unsent")
   await page.getByRole("button", { name: "コメントを再読み込み" }).click()
   await expect(page.locator("post-comments [data-status]")).toContainText(
@@ -54,7 +53,6 @@ test("a late first page preserves the moderation message and pagination", async 
   const older = page.locator("[data-load-more]")
   const status = page.locator("post-comments [data-status]")
   await expect(older).toBeDisabled()
-  await page.locator("post-comments summary").click()
   await page.locator('textarea[name="body"]').fill("awaiting review")
   await page.locator(".comment-submit").click()
   await expect(status).toContainText("確認後")
@@ -77,7 +75,6 @@ test("a failed storage write during submission preserves the new draft", async (
   })
   await page.goto("/blog/hello")
   const body = page.locator('textarea[name="body"]')
-  await page.locator("post-comments summary").click()
   await body.fill("first")
   const submit = page.locator(".comment-submit")
   await submit.click()
@@ -133,7 +130,6 @@ for (const locale of ["", "/en"]) {
         await expect(page.locator("post-comments [data-status]")).toContainText(
           locale ? "could not" : "読み込めません",
         )
-        await page.locator("post-comments summary").click()
         await page.locator('textarea[name="body"]').fill("comment-3")
         await page.locator(".comment-submit").click()
         await expect(page.locator(".comment-item")).toHaveCount(2)

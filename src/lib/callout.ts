@@ -10,7 +10,7 @@ import type { MdastNode, MdastVisitorContext } from "satteri"
 const VARIANTS = {
   note: "info",
   abstract: "info",
-  tip: "reaction-insight",
+  tip: "tip",
   important: "notification",
   question: "question",
   warning: "warning",

@@ -54,16 +54,6 @@ for (const prefix of ["", "/en"]) {
     await page.route("**/api/**", (route) =>
       route.fulfill({ json: { comments: [], counts: {}, mine: [] } }),
     )
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        configurable: true,
-        value: {
-          async writeText(text: string) {
-            document.body.dataset.copiedFeed = text
-          },
-        },
-      })
-    })
     await page.goto(articlePath(prefix))
 
     const author = page.locator(".author-profile")
@@ -72,18 +62,14 @@ for (const prefix of ["", "/en"]) {
       (prefix || "/") + "#profile",
     )
     await expect(author.locator("a[rel~=me]")).toHaveCount(2)
-    await expect(author.locator('[data-journey="projects"]')).toHaveAttribute(
-      "href",
-      prefix + "/projects",
-    )
     await expect(
-      author.locator('a[type="application/rss+xml"]'),
-    ).toHaveAttribute("href", prefix + "/rss.xml")
-    await author.locator("[data-copy-btn]").click()
-    await expect(page.locator("body")).toHaveAttribute(
-      "data-copied-feed",
-      `https://97kuek.pages.dev${prefix}/rss.xml`,
-    )
+      author.locator(
+        '[data-journey="projects"], a[type="application/rss+xml"], [data-copy-btn]',
+      ),
+    ).toHaveCount(0)
+    await expect(
+      page.locator(`footer a[href="${prefix}/rss.xml"]`),
+    ).toBeVisible()
     await expect(page.locator(".share-actions")).toContainText(
       prefix ? "Share on X" : "Xで共有",
     )

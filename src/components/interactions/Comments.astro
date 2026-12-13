@@ -50,45 +50,42 @@ const ui = getUIStrings(locale)
   ></p>
 
   <noscript>{ui.commentUnavailable}</noscript>
-  <details hidden>
-    <summary>{ui.writeComment}</summary>
-    <form class="comment-form" data-form method="post">
-      <label class="comment-field">
-        <span>{ui.commentName}</span>
-        <input
-          type="text"
-          name="author"
-          maxlength={COMMENT_AUTHOR_MAX_LENGTH}
-          autocomplete="nickname"
-          placeholder={ui.commentNamePlaceholder}
-        >
-      </label>
-      <label class="comment-field">
-        <span>{ui.commentBody}</span>
-        <textarea
-          name="body"
-          rows="4"
-          maxlength={COMMENT_MAX_LENGTH}
-          required
-          aria-describedby="comment-error"
-          placeholder={ui.commentPlaceholder}
-        ></textarea>
-      </label>
-      <p id="comment-error" role="alert" hidden>{ui.commentRequired}</p>
-      <div class="comment-actions">
-        <Link
-          href={localizedPath("/privacy", locale)}
-          class="comment-privacy"
-          underline
-        >
-          {ui.commentPrivacy}
-        </Link>
-        <button type="submit" disabled class="comment-submit">
-          {ui.commentSubmit}
-        </button>
-      </div>
-    </form>
-  </details>
+  <form class="comment-form" data-form method="post" hidden>
+    <label class="comment-field">
+      <span>{ui.commentName}</span>
+      <input
+        type="text"
+        name="author"
+        maxlength={COMMENT_AUTHOR_MAX_LENGTH}
+        autocomplete="nickname"
+        placeholder={ui.commentNamePlaceholder}
+      >
+    </label>
+    <label class="comment-field">
+      <span>{ui.commentBody}</span>
+      <textarea
+        name="body"
+        rows="4"
+        maxlength={COMMENT_MAX_LENGTH}
+        required
+        aria-describedby="comment-error"
+        placeholder={ui.commentPlaceholder}
+      ></textarea>
+    </label>
+    <p id="comment-error" role="alert" hidden>{ui.commentRequired}</p>
+    <div class="comment-actions">
+      <Link
+        href={localizedPath("/privacy", locale)}
+        class="comment-privacy"
+        underline
+      >
+        {ui.commentPrivacy}
+      </Link>
+      <button type="submit" disabled class="comment-submit">
+        {ui.commentSubmit}
+      </button>
+    </div>
+  </form>
 </post-comments>
 
 <style>
@@ -121,20 +118,11 @@ const ui = getUIStrings(locale)
     font-size: var(--step--1);
   }
 
-  details,
   .comment-form,
   .comment-field,
   .comment-field :is(input, textarea) {
     min-inline-size: 0;
     max-inline-size: 100%;
-  }
-
-  summary {
-    color: var(--accent);
-    cursor: pointer;
-    width: fit-content;
-    padding-block: var(--space-2xs);
-    font-size: var(--step--1);
   }
 
   #comment-error {
@@ -167,11 +155,6 @@ const ui = getUIStrings(locale)
     color: var(--foreground);
     font: inherit;
     font-size: var(--step-0);
-  }
-
-  .comment-field :is(input, textarea):focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
   }
 
   .comment-field textarea {
@@ -292,7 +275,6 @@ const ui = getUIStrings(locale)
         this.form.querySelector<HTMLTextAreaElement>("[name=body]")!.value =
           draft.body
       }
-      const editor = this.querySelector("details")!
       const body = this.form.querySelector("textarea")!
       const message = this.form.querySelector<HTMLElement>("#comment-error")!
       const validate = () => {
@@ -323,8 +305,7 @@ const ui = getUIStrings(locale)
         { signal },
       )
       if (this.submit) this.submit.disabled = false
-      editor.open = Boolean(draft?.author || draft?.body)
-      editor.hidden = false
+      this.form.hidden = false
       this.loadMore?.addEventListener(
         "click",
         () => this.load(this.nextCursor),
