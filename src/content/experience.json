@@ -9,8 +9,8 @@
     "orgUrl": "https://neoai.jp/",
     "startDate": "2026-07",
     "location": "日本・東京",
-    "description": "機械学習とLLMを使ったプロダクト開発に取り組んでいます。",
-    "descriptionEn": "Building products with machine learning and large language models.",
+    "description": "金融・製造業を中心に、AIを活用した業務効率化に取り組んでいます。金融分野では不正取引の調査支援を、製造業では図面の読み取りや検図、画像RAGを活用した類似図面検索を担当しています。",
+    "descriptionEn": "I use AI to streamline work in finance and manufacturing. I support financial institutions in investigating fraudulent transactions. For manufacturers, I work on reading and checking engineering drawings and use image-based RAG to find similar drawings.",
     "locationEn": "Tokyo, Japan"
   },
   {

@@ -71,7 +71,7 @@ const localePosts = await getPostsInLocale(locale)
 >
   {showToc && <TOCHeader slot="toc-header" headings={tocHeadings} />}
 
-  <article>
+  <article data-post={getContentSlug(post.id, post.data)}>
     <header class="post-header">
       <PostTaxonomy tags={post.data.tags} />
       <h1 id="post-title">{post.data.title}</h1>
@@ -132,6 +132,17 @@ const localePosts = await getPostsInLocale(locale)
   article {
     display: grid;
     gap: var(--space-m);
+  }
+
+  [data-post="prompt-engineering"] :global(prose-content strong) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  [data-post="prompt-engineering"] :global(prose-content blockquote) {
+    border-inline-start: 3px solid var(--accent);
+    color: var(--foreground);
+    margin-block: 1.5rem;
+    padding-inline-start: 1rem;
   }
 
   /* Tags read as an eyebrow above the title, which leaves the byline as the

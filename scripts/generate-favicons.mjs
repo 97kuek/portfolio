@@ -4,17 +4,13 @@ import { fileURLToPath } from "node:url"
 import sharp from "sharp"
 
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url))
+// The largest app icon is the source for the smaller browser and touch icons.
 const source = await readFile(
-  new URL("../public/favicon.svg", import.meta.url),
-  "utf8",
+  new URL("../public/web-app-manifest-512x512.png", import.meta.url),
 )
-const maskableSource = source.replace('rx="112"', 'rx="0"')
 
-async function renderPng(svg, size, filename) {
-  await sharp(Buffer.from(svg))
-    .resize(size, size)
-    .png()
-    .toFile(`${publicDirectory}${filename}`)
+function renderPng(size) {
+  return sharp(source).resize(size, size).ensureAlpha().png().toBuffer()
 }
 
 function createIco(images) {
@@ -42,18 +38,18 @@ function createIco(images) {
   return Buffer.concat([header, directory, ...images.map(({ data }) => data)])
 }
 
-await Promise.all([
-  renderPng(source, 96, "favicon-96x96.png"),
-  renderPng(maskableSource, 180, "apple-touch-icon.png"),
-  renderPng(maskableSource, 192, "web-app-manifest-192x192.png"),
-  renderPng(maskableSource, 512, "web-app-manifest-512x512.png"),
-])
+await Promise.all(
+  [
+    { size: 96, filename: "favicon-96x96.png" },
+    { size: 180, filename: "apple-touch-icon.png" },
+    { size: 192, filename: "web-app-manifest-192x192.png" },
+  ].map(async ({ size, filename }) =>
+    writeFile(`${publicDirectory}${filename}`, await renderPng(size)),
+  ),
+)
 
 const icoImages = await Promise.all(
-  [16, 32, 48].map(async (size) => ({
-    size,
-    data: await sharp(Buffer.from(source)).resize(size, size).png().toBuffer(),
-  })),
+  [16, 32, 48].map(async (size) => ({ size, data: await renderPng(size) })),
 )
 
 await writeFile(`${publicDirectory}favicon.ico`, createIco(icoImages))
