@@ -197,19 +197,8 @@ for (const file of htmlFiles) {
 const directory = await readFile(path.join(distDir, "llms.txt"), "utf8")
 for (const prefix of ["", "/en"]) {
   const blog = await readOutput(prefix + "/blog")
-  const actions = blog.match(
-    /<div class="feed-actions"[^>]*>([\s\S]*?)<\/div>/,
-  )?.[1]
-  for (const path of [
-    "/blog/tags",
-    "/blog/ai-poc",
-    "/blog/prompt-engineering",
-  ]) {
-    assert.ok(
-      actions?.includes(`href="${prefix}${path}"`),
-      "Missing blog shortcut: " + prefix + path,
-    )
-  }
+  assert.ok(!blog.includes('class="feed-actions"'))
+  assert.ok(!blog.includes('href="' + prefix + "/blog/stages/"))
   for (const [from, to] of [
     ["/blog/hello", (prefix || "/") + "#profile"],
     ["/projects/wasa-chat", prefix + "/blog/hello"],

@@ -74,7 +74,7 @@ const rows = entries.map((entry) => {
           )}
           {meta && !preview && (
             <>
-              <PostTaxonomy tags={meta.tags} stage={meta.stage} />
+              <PostTaxonomy tags={meta.tags} />
               <PostMetadata {...meta} variant="card" showDate={false} class="content-row-meta" />
             </>
           )}

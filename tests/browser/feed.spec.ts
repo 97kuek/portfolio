@@ -1,19 +1,9 @@
 import { expect, test } from "@playwright/test"
 
-test("the blog, footer and feed reader use the same localized subscription URL", async ({
+test("blog lists start with articles and retain localized RSS in the footer", async ({
   page,
   request,
 }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: {
-        async writeText(text: string) {
-          document.body.dataset.copiedFeed = text
-        },
-      },
-    })
-  })
   for (const [prefix, language] of [
     ["", "ja-JP"],
     ["/en", "en-US"],
@@ -25,11 +15,11 @@ test("the blog, footer and feed reader use the same localized subscription URL",
       page.locator('head link[type="application/rss+xml"]'),
     ).toHaveAttribute("href", url)
     await expect(page.locator(`footer a[href="${path}"]`)).toBeVisible()
-    const feedLink = page.locator('main a[type="application/rss+xml"]')
-    await expect(feedLink).toBeVisible()
-    await expect(feedLink).toHaveAttribute("href", path)
-    await page.locator(".feed-actions [data-copy-btn]").click()
-    await expect(page.locator("body")).toHaveAttribute("data-copied-feed", url)
+    await expect(page.locator(".feed-actions")).toHaveCount(0)
+    await expect(page.locator('main a[href*="/blog/stages/"]')).toHaveCount(0)
+    await expect(
+      page.locator("main a[data-taxonomy-chip]").first(),
+    ).toBeVisible()
     const xml = await (await request.get(path)).text()
     expect(xml).toContain(`<language>${language}</language>`)
     expect(xml).toContain(

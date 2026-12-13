@@ -1,11 +1,7 @@
 ---
 import CommonLayout from "@/layouts/CommonLayout.astro"
-import CopyButton from "@/components/base/CopyButton.astro"
 import Icon from "@/components/base/Icon.astro"
-import Link from "@/components/base/Link.astro"
 import ContentList from "@/components/base/ContentList.astro"
-import { getProfileLinkHref } from "@/components/profile/helper"
-import { PROFILE_ICON_MAP } from "@icon-config"
 import { SITE } from "@site-config"
 import Pagination from "@/components/base/Pagination.astro"
 import {
@@ -13,20 +9,11 @@ import {
   getPostsInLocale,
   withMetadata,
 } from "@/lib/blog/listing"
-import { getContentHref } from "@/lib/content-locale"
 import { getSiteLocale } from "@/lib/i18n"
-import {
-  SECTIONS,
-  sectionCrumb,
-  sectionLabel,
-  sectionPath,
-} from "@/lib/sections"
-import { getUIStrings } from "@/lib/ui-strings"
+import { sectionCrumb, sectionLabel, sectionPath } from "@/lib/sections"
 
 const locale = getSiteLocale(Astro.url.pathname)
 const isEnglish = locale === "en"
-const ui = getUIStrings(locale)
-const feed = getProfileLinkHref("rss", locale)
 
 interface Props {
   /** One-based; page one is the section itself, later pages live under /page. */
@@ -36,7 +23,6 @@ interface Props {
 const { page = 1 } = Astro.props
 
 const posts = await getPostsInLocale(locale)
-const guides = posts.filter(({ data }) => data.guideLabel)
 const perPage = SITE.blog.postsPerPage
 const totalPages = getBlogPageCount(posts.length)
 const entries = await withMetadata(
@@ -52,27 +38,6 @@ const entries = await withMetadata(
   prose={false}
   breadcrumbs={[sectionCrumb("blog", locale, { current: true })]}
 >
-  <div class="feed-actions">
-    {guides.map(({ id, data }) => (
-      <Link href={getContentHref("blog", id, data)} underline>{data.guideLabel}</Link>
-    ))}
-    <Link href={sectionPath("tags", locale)} underline>
-      <Icon name={SECTIONS.tags.icon} />
-      {sectionLabel("tags", locale)}
-    </Link>
-    {feed && (
-      <span class="feed-subscribe">
-        <Link href={feed} type="application/rss+xml" hreflang={locale} reload underline>
-          <Icon name={PROFILE_ICON_MAP.rss.iconName} />
-          {ui.subscribeRss}
-        </Link>
-        <CopyButton
-          text={new URL(feed, Astro.site ?? SITE.href).href}
-          label={ui.copyFeedUrl}
-        />
-      </span>
-    )}
-  </div>
   {entries.length > 0 ? (
       <ContentList entries={entries} />
     ) : (
@@ -99,30 +64,6 @@ const entries = await withMetadata(
 </CommonLayout>
 
 <style>
-  .feed-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-s);
-    font-size: var(--step--1);
-    color: var(--muted-foreground);
-  }
-
-  .feed-subscribe,
-  .feed-actions :global(a) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-  }
-
-  .feed-actions :global(:is(a, button)) {
-    min-block-size: var(--control-size);
-  }
-
-  .feed-actions :global(button:is(:hover, :focus-visible)) {
-    color: var(--accent);
-  }
-
   .blog-empty {
     display: flex;
     min-block-size: 18rem;

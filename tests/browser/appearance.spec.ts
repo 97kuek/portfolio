@@ -106,17 +106,14 @@ test("the contents panel releases focus and never hides the next link", async ({
 })
 
 for (const prefix of ["", "/en"]) {
-  test(`article metadata wraps compactly and the stage stays legible (${prefix || "ja"})`, async ({
+  test(`article metadata wraps compactly with topic tags only (${prefix || "ja"})`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" })
     await page.goto(`${prefix}/blog/ai-poc`)
     const header = page.locator(".post-header")
-    const stage = header.locator('[data-badge][data-variant="success"]')
-    await expect(stage).toHaveCSS(
-      "color",
-      await header.evaluate((element) => getComputedStyle(element).color),
-    )
+    await expect(header.locator("a[data-taxonomy-chip]").first()).toBeVisible()
+    await expect(header.locator('a[href*="/blog/stages/"]')).toHaveCount(0)
     const metadata = header.locator(".meta-full")
     await expect(metadata.locator(".post-meta-author-link")).toBeVisible()
     const date = metadata.locator('time:not([datetime^="PT"])').first()
