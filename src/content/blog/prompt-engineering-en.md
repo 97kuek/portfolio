@@ -20,7 +20,7 @@ When I bounce ideas off Claude or ChatGPT, I rarely get exactly what I want on t
 
 I could put that feedback into my custom instructions or write a skill for it. But when I sit down to do that, I get stuck. I can point to exactly what I’d change in the answer in front of me. Writing an instruction that will also work next time is surprisingly hard.
 
-The term “prompt engineering” makes me think of writing techniques. In my experience as an AI engineer, getting a prompt right is about 80% putting the work into words and 20% technique.
+The term “prompt engineering” makes me think of writing techniques. In my experience as an AI engineer, getting a prompt right is about **80% putting the work into words and 20% technique**.
 
 Once I can explain what I look at and how I make a decision, asking AI to do the work gets much easier. Here’s how I go about it.
 
@@ -28,19 +28,23 @@ Once I can explain what I look at and how I make a decision, asking AI to do the
 
 I start with something a senior colleague taught me.
 
-“A model’s life begins when a request comes in and ends when it finishes generating its answer.”
+> A model’s life begins when a request comes in and ends when it finishes generating its answer.
 
 I picture a very capable colleague on their first day. They pick things up quickly, but knowing the name of a department tells them little about how the people there make decisions. The same goes for terms we’ve coined on a project. I use everyday language where I can. If I need a particular term, I define it up front and use it consistently.
 
-When I’m unsure how much context to include, I ask myself, “When would the model make the wrong call without this sentence?” If nothing comes to mind, I take it out and see what happens.
+When I’m unsure how much context to include, I ask myself, “**When would the model make the wrong call without this sentence?**” If nothing comes to mind, I take it out and see what happens.
 
 ## Decide what counts as correct
 
 Before I can improve a prompt’s accuracy, I need to know what a correct answer looks like.
 
-I start by asking what the person receiving the output will do next. What has to be right for them to use it as is? Which mistakes would force them to redo the work? The answers tell me what to measure.
+I start by asking **what the person receiving the output will do next**. What has to be right for them to use it as is? Which mistakes would force them to redo the work? The answers tell me what to measure.
 
-For my own work, I look at what I’ve had to correct lately. When I’m working with a client, I ask to watch them do the work as well as talking it through. What evidence led them to that decision? What would have changed their mind? When information is missing, who do they ask, and what do they ask for?
+For my own work, I look at what I’ve had to correct lately. When I’m working with a client, I ask to watch them do the work as well as talking it through.
+
+- What evidence led them to that decision?
+- What would have changed their mind?
+- When information is missing, who do they ask, and what do they ask for?
 
 If the people doing the work disagree, we settle on a shared standard first. Those decisions give me both the rules to put in the prompt and the criteria for grading the answers.
 
@@ -70,7 +74,7 @@ As I work through the rules, it’s tempting to keep adding “one more thing”
 
 Sending the whole thing every time is a chore. Worse, a rule can end up influencing an unrelated task.
 
-So I ask myself when I want the AI to remember each instruction. That tells me where to put it.
+So I ask myself **when I want the AI to remember each instruction**. That tells me where to put it.
 
 | When I need it | Where I put it |
 | --- | --- |
@@ -89,7 +93,11 @@ Sometimes I put the rules needed to reach a baseline level of accuracy in the sy
 
 ## How I improve prompt accuracy
 
-Once I have a first version, I run it, read the answers and revise it. Here’s how I do that on a project.
+Fixing one mistake can cause the model to get a previously correct answer wrong. That’s why I repeat these three steps.
+
+1. Run the current prompt on the full evaluation set to establish a baseline.
+2. Review each mistake and fix its cause.
+3. Rerun the same inputs and count both fixes and new mistakes.
 
 ### 1. Measure a baseline
 
@@ -97,7 +105,7 @@ I collect inputs for evaluation. Alongside everyday requests, I include borderli
 
 I keep the data I use to refine the prompt separate from the data I save for the final check. It’s the same idea behind training, validation and test sets in machine learning.
 
-I run the current prompt on every case in the evaluation set. The result is my baseline. I save each answer so I can put the old and new answers side by side later and see exactly which decisions changed.
+I run the current prompt on every case in the evaluation set. The result is my baseline. **I save each answer** so I can put the old and new answers side by side later and see exactly which decisions changed.
 
 For each case, I keep the source material, the input that actually reached the model, the model’s output and the expected answer together. I also record the prompt version, model and settings.
 
@@ -112,13 +120,13 @@ Once I’ve calculated accuracy, I spend most of my time on this step. I write a
 | The content is right but the format differs | Can I score both forms as equivalent? If the conversion follows a fixed rule, can I do it in code? |
 | The answer changes for the same input | When I repeat the run under the same conditions, which decisions change and how often? |
 
-It’s tempting to fix every mistake in the prompt. If preprocessing dropped a crucial piece of evidence, though, I need to fix preprocessing. If I revise the reference answers, I rescore the saved baseline outputs against the new criteria too.
+**Some mistakes are best fixed outside the prompt.** If preprocessing dropped a crucial piece of evidence, I need to fix preprocessing. If I revise the reference answers, I rescore the saved baseline outputs against the new criteria too.
 
 When the prompt is at fault, I look for what the inputs behind similar errors have in common. Rewriting one decision rule can save me from adding a separate exception for every mistake.
 
 ### 3. Count both fixes and new mistakes
 
-I rerun the entire evaluation set, keeping everything else the same. I count the cases that went from wrong to right and the ones that went from right to wrong.
+I rerun the entire evaluation set, keeping everything else the same. I count the cases that went from **wrong to right** and the ones that went from **right to wrong**.
 
 If those counts match, overall accuracy stays the same. But if the model misses fewer items and raises more false alarms, the amount of work someone has to review can change. That’s why I track precision and recall separately for extraction and classification. Precision tells me what fraction of the items the model returned were correct. Recall tells me what fraction of the relevant items it found. Which matters more depends on the consequences we identified at the start.
 
@@ -132,10 +140,10 @@ A new model may get the same answers right without instructions the previous one
 
 When I switch models, I first leave the prompt alone and compare the results. Then I remove the instructions I’d added to work around the previous model’s weaknesses and run the evaluation again.
 
-Something has stood out to me after doing this a few times. Prompt-writing techniques can age quickly as models improve. My account of what I look for and how I make decisions still holds up.
+Prompt-writing techniques can age quickly as models improve. What stays useful is the work I’ve done to explain what I look for and how I make decisions.
 
 Those corrections I kept making while bouncing ideas around can become instructions for my next request once I write down why I made them. If I keep the original input and the corrected answer, I also have a test case for the next model.
 
 For me, getting a prompt right is **80% putting the work into words and 20% writing technique**.
 
-The next time you correct an AI answer, take a moment to write down one sentence about what led you to that decision. That sentence might be the most useful instruction you can give the model.
+The next time you correct an AI answer, take a moment to write down one sentence about **what led you to that decision**. The next time you ask the model to do the same job, add that sentence to your prompt.

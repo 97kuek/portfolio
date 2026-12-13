@@ -36,8 +36,9 @@ the loader to collect it.
 
 Static files live in `public/` and are served from the site root.
 
-- Favicons and app icons: `public/favicon.ico`, `public/favicon.svg`,
-  `public/apple-touch-icon.png`, `public/web-app-manifest-*.png`.
+- Replace the square master icon in `public/web-app-manifest-512x512.png` and
+  run `pnpm generate:favicons` to rebuild the smaller icons. Update the cache
+  version in `Head.astro` and `public/site.webmanifest` when the artwork changes.
 - Web manifest: `public/site.webmanifest`.
 - Fonts: `public/fonts/`.
 
