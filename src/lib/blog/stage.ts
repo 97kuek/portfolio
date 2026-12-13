@@ -19,10 +19,6 @@ export function getStageConfig(name: string): StageConfig | undefined {
   return stageMap.get(name)
 }
 
-export function getStageVariant(name: string): BadgeVariant {
-  return stageMap.get(name)?.variant ?? "muted"
-}
-
 export function getStageLabel(name: string, locale: SiteLocale): string {
   const labels = getUIStrings(locale).stageLabels
   return labels[name as keyof typeof labels] ?? name
