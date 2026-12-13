@@ -2,7 +2,7 @@
 lang: "en"
 routeSlug: "prompt-engineering"
 title: "Prompt Engineering Basics"
-description: "How I turn the corrections I make to AI answers into reusable instructions, measure a baseline and check what changed."
+description: "In my work as an AI engineer, getting a prompt right is 80% explaining the work and 20% writing technique. Here’s how I write, organize and test instructions."
 createdAt: 2026-12-12
 updatedAt: 2026-12-13
 draft: false
@@ -16,102 +16,126 @@ image: "../../assets/photos/prompt-engineering.png"
 stage: "evergreen"
 ---
 
-When I bounce ideas off Claude or ChatGPT, I sometimes figure out what I wanted only after reading the first answer. A few exchanges later I'm happy with the result. Then I start another task and find myself making the same corrections.
+When I bounce ideas off Claude or ChatGPT, I rarely get exactly what I want on the first try. A few exchanges usually get me there. Then I start a different task and find myself making the same corrections all over again.
 
-I'd like to put that feedback into custom instructions or a skill of my own. But as soon as I sit down to write it, I get stuck. I can say exactly what I want changed in the answer in front of me. How do I explain the judgment behind that correction so it works on the next request too?
+I could put that feedback into my custom instructions or write a skill for it. But when I sit down to do that, I get stuck. I can point to exactly what I’d change in the answer in front of me. Writing an instruction that will also work next time is surprisingly hard.
 
-My rough split, based on my work as an AI engineer, is **80% putting the work into words and 20% prompt-writing technique**. Once I can explain what evidence I use and what would change my decision, it becomes much easier to describe the task and grade the answers.
+The term “prompt engineering” makes me think of writing techniques. In my experience as an AI engineer, getting a prompt right is about 80% putting the work into words and 20% technique.
 
-A new rule that fixes one failure can also break cases that used to work. That's why I run the same evaluation set before and after each change and read the cases where the answer changed. It helps me decide which corrections are worth keeping.
+Once I can explain what I look at and how I make a decision, asking AI to do the work gets much easier. Here’s how I go about it.
 
-## How would you brief a capable colleague on their first day?
+## Think of AI as a capable colleague on their first day
 
-When I write prompts, I think of the model's working life as starting when a request arrives and ending when it finishes generating its answer.
+I start with something a senior colleague taught me.
 
-Even when a service has conversation history or saved preferences, I check which information actually reaches the model on this request. I assume it knows nothing about how my workplace operates.
+“A model’s life begins when a request comes in and ends when it finishes generating its answer.”
 
-A very capable new colleague learns quickly, but the name of a department tells them little about how people there make decisions. I replace internal jargon with everyday language or define a term once and use it consistently.
+I picture a very capable colleague on their first day. They pick things up quickly, but knowing the name of a department tells them little about how the people there make decisions. The same goes for terms we’ve coined on a project. I use everyday language where I can. If I need a particular term, I define it up front and use it consistently.
 
-When I'm unsure whether a sentence belongs in the prompt, I ask **which decision would be harder to get right without it?** If I can't think of one, I try removing it.
+When I’m unsure how much context to include, I ask myself, “When would the model make the wrong call without this sentence?” If nothing comes to mind, I take it out and see what happens.
 
 ## Decide what counts as correct
 
-I start with what the recipient will do next. Which parts of the answer have to be right for them to use it as is? Which errors would force them to redo the work?
+Before I can improve a prompt’s accuracy, I need to know what a correct answer looks like.
 
-For my own tasks, I look at what I edited most recently. For someone else's work, I ask them to walk me through it during the PoC. What evidence led to the decision? What would have changed their mind? Who do they consult when information is missing?
+I start by asking what the person receiving the output will do next. What has to be right for them to use it as is? Which mistakes would force them to redo the work? The answers tell me what to measure.
 
-If people disagree, we resolve the differences first. Those decisions become both the rules in the prompt and the criteria for grading the output.
+For my own work, I look at what I’ve had to correct lately. When I’m working with a client, I ask to watch them do the work as well as talking it through. What evidence led them to that decision? What would have changed their mind? When information is missing, who do they ask, and what do they ask for?
+
+If the people doing the work disagree, we settle on a shared standard first. Those decisions give me both the rules to put in the prompt and the criteria for grading the answers.
+
+I go into more detail about evaluation criteria and measuring accuracy in my article on the PoC phase.
 
 https://97kuek.pages.dev/en/blog/ai-poc
 
-## Write the criteria into the prompt
+## Write the prompt
 
-I organize the prompt into role, task, rules and output format. That gives me a place to start looking when something goes wrong.
+Once I know what context to provide and what counts as correct, I write the prompt in the same order each time.
 
-**Role** matters when the point of view changes a decision. With recent models I can often leave this out.
+**Role → Task → Rules → Output format**
 
-**Task** is one sentence about what the model receives, what it should do and what it should return. When the sentence gets long, I move individual conditions into the rules.
+That order helps me narrow down what went wrong when I get an unexpected answer. Was the task ambiguous? Did I leave out a rule?
 
-**Rules** spell out what counts as evidence, what falls within scope and what to do when the evidence is insufficient. If conditions overlap, I specify which takes precedence.
+**Role.** I specify a role when the reader’s point of view affects the decision. With recent models, I can often leave it out if the perspective makes no difference.
 
-**Output format** depends on who will use the answer. For a person, I put the information they need for their next decision first. For software, I define types and required fields in JSON Schema and explain each field's meaning and selection criteria in the prompt.
+**Task.** I write one sentence covering what the model receives, what it needs to do and what it should return. A long sentence usually means I’ve started listing individual conditions. I move those into the rules.
 
-[Structured output](https://developers.openai.com/api/docs/guides/structured-outputs/) can have the right shape and still contain the wrong answer. The receiving code also needs to distinguish a valid empty result from an incomplete response or a refusal.
+**Rules.** This is where I write down the criteria I worked out earlier. What counts as evidence? What falls within scope? What should the model do if it can’t make a decision? If two conditions apply at once, I say which takes priority.
 
-## When should the instruction apply?
+**Output format.** This depends on who will use the answer and how. For a person, I lead with the information they need to make their next decision. For software, I specify types and required fields in JSON Schema. In the prompt, I explain what each field means and how to choose its value.
 
-When I repeat an instruction, I think about when I want it to come into play again.
+## When should the AI use this instruction?
+
+As I work through the rules, it’s tempting to keep adding “one more thing” to a single prompt.
+
+Sending the whole thing every time is a chore. Worse, a rule can end up influencing an unrelated task.
+
+So I ask myself when I want the AI to remember each instruction. That tells me where to put it.
 
 | When I need it | Where I put it |
 | --- | --- |
-| Across my usual interactions | Custom instructions |
-| Throughout a project | The repository's `AGENTS.md` |
-| Only for a particular kind of work | A skill's `SKILL.md` |
-| Just for this request | The current message and its attachments |
+| Every time I use AI in my day-to-day work | Custom instructions |
+| Whenever I work on a particular project | The repository’s `AGENTS.md` |
+| Only when I ask for a specific kind of work | My skill’s `SKILL.md` |
+| A one-off request or material that changes each time | The message I send with that request |
 
-In Codex I put project conventions in [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/). For a [skill](https://developers.openai.com/codex/skills/), I describe when to use it in the `description` field and put task-specific judgment calls in the body. Duplicating rules in both places makes it easy to change one copy and forget the other.
+In Codex, for instance, I put project conventions in `AGENTS.md`.
 
-In an API application, I keep the application's standing rules in system-level instructions and put the current request and data in the user message.
+When I write a skill, I use the `description` field to describe the requests that should trigger it. The body covers the decisions specific to that task. I keep each rule in one place. If I duplicate it, it’s easy to update one copy and end up with conflicting instructions.
+
+I use the same principle when I build applications for clients. I think about who will maintain the instructions after launch.
+
+Sometimes I put the rules needed to reach a baseline level of accuracy in the system prompt, which the client rarely touches. The client can then fine-tune the results in their custom instructions by adding a few examples of the answers they want. This is known as few-shot prompting.
 
 ## How I improve prompt accuracy
 
-### Measure a baseline first
+Once I have a first version, I run it, read the answers and revise it. Here’s how I do that on a project.
 
-I collect common requests, ambiguous cases, incomplete inputs and rare mistakes with serious consequences. I set some data aside for a final check before I start tuning.
+### 1. Measure a baseline
 
-I run the current prompt on the entire evaluation set. This is the baseline. Saving the answers lets me compare individual decisions later.
+I collect inputs for evaluation. Alongside everyday requests, I include borderline cases, incomplete inputs and rare mistakes that would have serious consequences.
 
-For each case I keep the source material, the actual model input, the output and the expected result together. I also record the prompt version, model and settings.
+I keep the data I use to refine the prompt separate from the data I save for the final check. It’s the same idea behind training, validation and test sets in machine learning.
 
-### Inspect each mistake and decide where to fix it
+I run the current prompt on every case in the evaluation set. The result is my baseline. I save each answer so I can put the old and new answers side by side later and see exactly which decisions changed.
 
-This is where I spend most of my time. I write a short note about each error and group cases by cause.
+For each case, I keep the source material, the input that actually reached the model, the model’s output and the expected answer together. I also record the prompt version, model and settings.
+
+### 2. Review each mistake and decide where to fix it
+
+Once I’ve calculated accuracy, I spend most of my time on this step. I write a short note on why each mistake happened and group the cases by cause.
 
 | What happened | What I check |
 | --- | --- |
-| A relevant item was missed | Did the evidence reach the model? Is it clear when the rule applies? |
-| An irrelevant item was included | Is the reference answer correct? Which sentence allows an overly broad interpretation? |
-| The content is correct but the format differs | Can we accept both forms or normalize them in code? |
-| The answer changes between runs | Which decisions fluctuate, and how often under the same conditions? |
+| The model missed something relevant | Did the evidence reach the model? If there’s a rule, can the model tell that it applies to this input? |
+| The model included something outside the scope | Is the reference answer correct? Which sentence leaves room for an overly broad interpretation? |
+| The content is right but the format differs | Can I score both forms as equivalent? If the conversion follows a fixed rule, can I do it in code? |
+| The answer changes for the same input | When I repeat the run under the same conditions, which decisions change and how often? |
 
-If preprocessing dropped the evidence, I fix preprocessing. If I correct a reference label, I rescore the saved baseline answers against the revised criteria.
+It’s tempting to fix every mistake in the prompt. If preprocessing dropped a crucial piece of evidence, though, I need to fix preprocessing. If I revise the reference answers, I rescore the saved baseline outputs against the new criteria too.
 
-When the prompt is at fault, I look for a shared decision rule behind several failures. A single change to that rule can save me from adding a separate exception for every mistake.
+When the prompt is at fault, I look for what the inputs behind similar errors have in common. Rewriting one decision rule can save me from adding a separate exception for every mistake.
 
-### Count both fixes and regressions
+### 3. Count both fixes and new mistakes
 
-I rerun the evaluation set under the same conditions, changing only the part I'm testing. I compare cases that went from wrong to right with those that went from right to wrong.
+I rerun the entire evaluation set, keeping everything else the same. I count the cases that went from wrong to right and the ones that went from right to wrong.
 
-If the counts match, overall accuracy stays the same. But fewer omissions and more false alarms can change how much work people have to review. For extraction and classification, I track precision, the fraction of returned items that were correct, and recall, the fraction of relevant items we found. Which matters more depends on the consequences we identified at the start.
+If those counts match, overall accuracy stays the same. But if the model misses fewer items and raises more false alarms, the amount of work someone has to review can change. That’s why I track precision and recall separately for extraction and classification. Precision tells me what fraction of the items the model returned were correct. Recall tells me what fraction of the relevant items it found. Which matters more depends on the consequences we identified at the start.
 
-For a custom skill, I check separately whether the right requests triggered it and whether the answers improved once it ran. Editing the body won't help a request that never loaded the skill.
+For a skill I’ve written, I check two things separately. Did the right requests trigger it? Did the answers improve once it ran? Editing the body of a skill won’t change an answer if the skill never loaded.
 
-If the results fluctuate, I run both versions the same number of times and compare averages and variability. I track latency, token counts and costs including retries. Finally, I check whether the improvement holds on the data I set aside.
+If results vary, I run both versions the same number of times and compare the averages and the spread. For work applications, I also compare latency, token counts and costs, including retries. Finally, I check whether the improvement holds on the data I set aside.
 
-## What survives a model change?
+## What stays useful when the model changes?
 
-A new model may do just as well without instructions the previous one needed. I first change only the model and compare results. Then I remove workarounds for the old model and run the evaluation again.
+A new model may get the same answers right without instructions the previous one needed.
 
-The repeated corrections I made while bouncing ideas around can become reusable instructions once I write down why I made them. Keeping the original request and the corrected answer gives me a test case for the next model, too.
+When I switch models, I first leave the prompt alone and compare the results. Then I remove the instructions I’d added to work around the previous model’s weaknesses and run the evaluation again.
 
-Sometimes a mistake is the first thing that makes me notice how I make a decision. That's why I still read individual failures. What I learn about the work stays useful when the model changes.
+Something has stood out to me after doing this a few times. Prompt-writing techniques can age quickly as models improve. My account of what I look for and how I make decisions still holds up.
+
+Those corrections I kept making while bouncing ideas around can become instructions for my next request once I write down why I made them. If I keep the original input and the corrected answer, I also have a test case for the next model.
+
+For me, getting a prompt right is **80% putting the work into words and 20% writing technique**.
+
+The next time you correct an AI answer, take a moment to write down one sentence about what led you to that decision. That sentence might be the most useful instruction you can give the model.
