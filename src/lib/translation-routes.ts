@@ -40,6 +40,7 @@ const getAvailablePaths = createBuildLoader(
       const { project, post, page, tag, stage } = routes[locale]
       add(localizedPath("/", locale))
       add(localizedPath("/privacy", locale))
+      add(localizedPath("/palette", locale))
       for (const { path } of Object.values(SECTIONS))
         add(localizedPath(path, locale))
 

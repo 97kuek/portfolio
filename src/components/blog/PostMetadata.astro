@@ -1,7 +1,6 @@
 ---
 import type { PostMeta } from "@/lib/blog/types"
 import { getAuthorName } from "@/lib/blog/author"
-import { formatSubpostCount } from "@/lib/blog/utils"
 import FormattedDate from "@/components/base/FormattedDate.astro"
 import Icon from "@/components/base/Icon.astro"
 import Link from "@/components/base/Link.astro"
@@ -86,7 +85,7 @@ const authorHref = `${localizedPath("/", locale)}#profile`
   {hasSubposts && subpostCount && (
       <post-meta-item>
         <Icon name="subposts" />
-        <span>{formatSubpostCount(subpostCount)}</span>
+        <span>{ui.subpostCount(subpostCount)}</span>
       </post-meta-item>
     )}
 
@@ -135,7 +134,8 @@ const authorHref = `${localizedPath("/", locale)}#profile`
 
   @media (width < 40rem) {
     .meta-full {
-      gap: var(--space-3xs) var(--space-xs);
+      gap: var(--space-3xs) var(--space-2xs);
+      line-height: 1.4;
     }
     .meta-full:not(:has(.updated)) post-meta-group {
       flex-basis: 100%;

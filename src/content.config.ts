@@ -44,6 +44,7 @@ const blog = defineCollection({
       .object({
         ...localeFields,
         title: z.string(),
+        projectTitle: z.string().trim().max(75).optional(),
         description: z.string().max(200).optional(),
         createdAt: dateSchema,
         updatedAt: dateSchema.optional(),
@@ -51,8 +52,7 @@ const blog = defineCollection({
         image: image().optional(),
         tags: z.array(z.string()).default([]).transform(getUniqueSlugs),
         authors: z.array(reference("people")).default([]),
-        draft: z.boolean().default(false),
-        guideLabel: z.string().trim().min(1).optional(),
+        draft: z.boolean().default(true),
         stage: z.enum(["seedling", "budding", "evergreen"]).optional(),
         audience: z.string().max(300).optional(),
       })
@@ -105,6 +105,11 @@ const projects = defineCollection({
         doc: z.url().optional(),
         paper: z.url().optional(),
         url: z.url().optional(),
+        urlLabel: z.string().trim().min(1).optional(),
+        example: z
+          .string()
+          .regex(/^#[^\s#]+$/)
+          .optional(),
         release: z.url().optional(),
         types: z.array(ProjectTypeSchema).default([]),
         programmingLanguages: z.array(z.string().trim().min(1)).default([]),

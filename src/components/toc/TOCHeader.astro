@@ -80,7 +80,10 @@ const ui = getUIStrings(Astro.url.pathname)
   .mobile-toc {
     --scroll-area-display: flex;
     --scroll-area-flex-direction: column;
-    --scroll-area-max-block-size: 60dvh;
+    --scroll-area-max-block-size: min(
+      60dvh,
+      calc(100dvh - var(--header-height, 7rem) - var(--space-s))
+    );
 
     position: relative;
     inline-size: 100%;
@@ -92,7 +95,7 @@ const ui = getUIStrings(Astro.url.pathname)
 
   summary {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-s);
     inline-size: 100%;
     padding: var(--space-s);
@@ -129,7 +132,7 @@ const ui = getUIStrings(Astro.url.pathname)
   }
 
   .toc-progress-value {
-    color: var(--primary);
+    color: light-dark(var(--accent), var(--primary));
     stroke: currentColor;
   }
 
@@ -143,6 +146,10 @@ const ui = getUIStrings(Astro.url.pathname)
     line-height: var(--line-height-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  [data-scroll-area] {
+    overscroll-behavior-y: contain;
   }
 
   .mobile-toc-chevron {

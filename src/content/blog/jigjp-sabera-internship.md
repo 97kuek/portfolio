@@ -1,6 +1,7 @@
 ---
 title: "スマートグラス向けの星空アプリを、福井の古民家で2週間かけて作ってきた"
-description: "株式会社jig.jpのサマーインターン SABERAコースに参加し、スマートグラス向けアプリをチームで企画から実装まで進めた2週間の記録"
+projectTitle: "星導"
+description: "「星導」は、スマートグラス「SABERA」越しに見える夜空に星座を重ねるアプリです。jig.jpのサマーインターンに参加した3人で2週間かけて開発し、最終発表でオーディエンス賞をいただきました。"
 createdAt: 2026-09-03
 draft: false
 routeSlug: "jigjp-sabera-internship"

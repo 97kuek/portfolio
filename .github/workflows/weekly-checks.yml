@@ -1,0 +1,40 @@
+name: Weekly portfolio checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 23 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Review academic year
+        run: |
+          node --test tests/academic-year.test.mjs
+          node scripts/check-academic-year.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps firefox webkit chromium
+      - name: Check navigation and page budgets
+        run: pnpm exec playwright test -c tests/weekly/playwright.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: weekly-check-failures
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

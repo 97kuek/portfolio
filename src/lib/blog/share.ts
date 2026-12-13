@@ -1,3 +1,4 @@
+import type { UIStrings } from "../ui-strings"
 import type { AuthorData } from "./types"
 
 export type ShareActionKey =
@@ -54,11 +55,6 @@ function getAuthorHandles(
   return handles
 }
 
-function buildAuthorByline(authors: AuthorData[]): string {
-  if (authors.length === 0) return ""
-  return "by " + authors.map((a) => a.name).join(", ")
-}
-
 /**
  * Build share action configs from keys, post metadata, and authors.
  */
@@ -67,6 +63,7 @@ export function getShareActions(
   title: string,
   url: string,
   authors: AuthorData[],
+  ui: UIStrings,
 ): ShareActionConfig[] {
   const encodedUrl = encodeURIComponent(url)
   const encodedTitle = encodeURIComponent(title)
@@ -74,12 +71,14 @@ export function getShareActions(
   return keys.map((key) => {
     switch (key) {
       case "email": {
-        const byline = buildAuthorByline(authors)
+        const byline = authors.length
+          ? ui.byline(authors.map((author) => author.name))
+          : ""
         const body = encodeURIComponent(`${url}\n\n${byline}`.trim())
         const subject = encodedTitle
         return {
           key,
-          label: "Share via Email",
+          label: ui.shareViaEmail,
           icon: "mail-send",
           href: `mailto:?subject=${subject}&body=${body}`,
         }
@@ -100,7 +99,7 @@ export function getShareActions(
         const text = encodeURIComponent(`${title}${mentions}`)
         return {
           key,
-          label: "Share on X",
+          label: ui.shareOn("X"),
           icon: "mingcute:social-x-line",
           href: `https://x.com/intent/tweet?text=${text}&url=${encodedUrl}${via}`,
         }
@@ -109,7 +108,7 @@ export function getShareActions(
       case "linkedin":
         return {
           key,
-          label: "Share on LinkedIn",
+          label: ui.shareOn("LinkedIn"),
           icon: "mingcute:linkedin-line",
           href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
         }
@@ -117,7 +116,7 @@ export function getShareActions(
       case "facebook":
         return {
           key,
-          label: "Share on Facebook",
+          label: ui.shareOn("Facebook"),
           icon: "mingcute:facebook-line",
           href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
         }
@@ -130,7 +129,7 @@ export function getShareActions(
         )
         return {
           key,
-          label: "Share on Bluesky",
+          label: ui.shareOn("Bluesky"),
           icon: "mingcute:bluesky-social-line",
           href: `https://bsky.app/intent/compose?text=${text}`,
         }
@@ -139,7 +138,7 @@ export function getShareActions(
       case "mastodon":
         return {
           key,
-          label: "Share on Mastodon",
+          label: ui.shareOn("Mastodon"),
           icon: "mingcute:mastodon-line",
           href: `https://mastodonshare.com/?text=${encodedTitle}&url=${encodedUrl}`,
         }
@@ -147,7 +146,7 @@ export function getShareActions(
       case "reddit":
         return {
           key,
-          label: "Share on Reddit",
+          label: ui.shareOn("Reddit"),
           icon: "mingcute:reddit-line",
           href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
         }

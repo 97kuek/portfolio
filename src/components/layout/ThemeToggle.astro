@@ -23,9 +23,11 @@ const ui = getUIStrings(Astro.url.pathname)
 
   .theme-icon-stack > :is(.to-light, .to-dark) {
     grid-area: 1 / 1;
-    transition:
-      transform var(--motion-duration) var(--motion-ease),
-      opacity var(--motion-duration-fast) var(--motion-ease);
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform var(--motion-duration-fast) var(--motion-ease),
+        opacity var(--motion-duration-fast) var(--motion-ease);
+    }
   }
 
   :global(html:not([data-theme="dark"])) .sr-only.to-light,
@@ -41,6 +43,12 @@ const ui = getUIStrings(Astro.url.pathname)
 </style>
 
 <script>
+  function applyTheme(doc: Document, theme: string) {
+    doc.documentElement.dataset.theme = theme
+    const color = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (color?.dataset[theme]) color.content = color.dataset[theme]
+  }
+
   document.addEventListener("click", (event) => {
     if (
       !(
@@ -51,7 +59,7 @@ const ui = getUIStrings(Astro.url.pathname)
       return
     const root = document.documentElement
     const theme = root.dataset.theme === "dark" ? "light" : "dark"
-    root.dataset.theme = theme
+    applyTheme(document, theme)
     try {
       localStorage.setItem("theme", theme)
     } catch {
@@ -60,7 +68,9 @@ const ui = getUIStrings(Astro.url.pathname)
   })
 
   document.addEventListener("astro:before-swap", (event) => {
-    event.newDocument.documentElement.dataset.theme =
-      document.documentElement.dataset.theme
+    applyTheme(
+      event.newDocument,
+      document.documentElement.dataset.theme ?? "light",
+    )
   })
 </script>

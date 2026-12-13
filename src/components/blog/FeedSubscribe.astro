@@ -1,0 +1,49 @@
+---
+import { PROFILE_ICON_MAP } from "@icon-config"
+import { SITE } from "@site-config"
+import CopyButton from "@/components/base/CopyButton.astro"
+import Icon from "@/components/base/Icon.astro"
+import Link from "@/components/base/Link.astro"
+import { getProfileLinkHref } from "@/components/profile/helper"
+import { getSiteLocale } from "@/lib/i18n"
+import { getUIStrings } from "@/lib/ui-strings"
+
+const locale = getSiteLocale(Astro.url.pathname)
+const feed = getProfileLinkHref("rss", locale)
+const ui = getUIStrings(locale)
+---
+
+{feed && (
+  <span class="feed-subscribe">
+    <Link href={feed} type="application/rss+xml" hreflang={locale} reload underline>
+      <Icon name={PROFILE_ICON_MAP.rss.iconName} />
+      {ui.subscribeRss}
+    </Link>
+    <CopyButton
+      text={new URL(feed, Astro.site ?? SITE.href).href}
+      label={ui.copyFeedUrl}
+    />
+  </span>
+)}
+
+<style>
+  .feed-subscribe,
+  .feed-subscribe :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .feed-subscribe {
+    flex-wrap: wrap;
+    color: var(--muted-foreground);
+  }
+
+  .feed-subscribe :global(:is(a, button)) {
+    min-block-size: var(--control-size);
+  }
+
+  .feed-subscribe :global(button:is(:hover, :focus-visible)) {
+    color: var(--accent);
+  }
+</style>

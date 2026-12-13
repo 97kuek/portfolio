@@ -76,6 +76,7 @@ for (const locale of ["", "/en"]) {
           "comment-4",
         ])
         await expect(older).toBeHidden()
+        await page.locator("post-comments summary").click()
         await page
           .locator('textarea[name="body"]')
           .fill("<script>literal text</script>")
@@ -94,6 +95,7 @@ for (const locale of ["", "/en"]) {
         await page.goto(`${locale}/blog/hello`)
         const author = page.locator('input[name="author"]')
         const body = page.locator('textarea[name="body"]')
+        await page.locator("post-comments summary").click()
         await author.fill("Reader")
         await body.fill("An unfinished comment")
         for (let i = 0; i < 2; i++) {
@@ -152,6 +154,7 @@ for (const locale of ["", "/en"]) {
           })
         })
         const body = page.locator('textarea[name="body"]')
+        await page.locator("post-comments summary").click()
         await body.fill("First draft")
         await page.locator(".comment-submit").click()
         await expect(page.locator(".comment-submit")).toBeDisabled()
@@ -232,6 +235,7 @@ for (const locale of ["", "/en"]) {
           navigator.clipboard.writeText = () => new Promise(() => {})
         })
         await copy.click()
+        await page.locator("post-comments summary").click()
         await page.locator(".comment-privacy").click()
         await expect(page).toHaveURL(new RegExp(`${locale}/privacy/?$`))
         await page.goBack()

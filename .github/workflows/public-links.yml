@@ -1,0 +1,34 @@
+name: Check public links
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 2"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:html
+      - run: pnpm test:links
+      - run: pnpm test:public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETIRED_POST_PATHS: ${{ secrets.RETIRED_POST_PATHS || vars.RETIRED_POST_PATHS }}

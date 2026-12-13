@@ -50,7 +50,9 @@ for (const colorScheme of ["light", "dark"] as const) {
         )
         .toContain("10_〇〇.md")
       await page.locator("[data-language-switch]").click()
-      await expect(page).toHaveURL(/\/en\/blog\/jigjp-sabera-internship$/)
+      await expect(page).toHaveURL(
+        /\/en\/blog\/jigjp-sabera-internship(?:#.+)?$/,
+      )
       await expect(stylesheet).toHaveCount(1)
       await expect(stylesheet).toHaveAttribute("href", href!)
       await expect

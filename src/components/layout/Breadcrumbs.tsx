@@ -38,7 +38,11 @@ export default function Breadcrumbs({ items, locale }: Props) {
           {items.map(({ label, href }, index) => (
             <Fragment key={href ?? label}>
               <Breadcrumb.Separator aria-hidden="true">/</Breadcrumb.Separator>
-              <Breadcrumb.Item minWidth="0" truncate>
+              <Breadcrumb.Item
+                minWidth="0"
+                flex={index === items.length - 1 ? "1 1 2em" : "0 1 auto"}
+                truncate
+              >
                 {href && index < items.length - 1 ? (
                   <Breadcrumb.Link
                     href={href}

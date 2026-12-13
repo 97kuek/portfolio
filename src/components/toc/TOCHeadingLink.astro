@@ -55,10 +55,11 @@ const href = "href" in heading ? heading.href : propHref || `#${heading.slug}`
     outline-offset: 2px;
   }
 
-  .toc-item[data-active] {
-    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  .toc-item[aria-current="location"] {
+    background: var(--interactive-background);
+    box-shadow: inset 3px 0 var(--accent);
     color: var(--foreground);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
   }
 
   .toc-item[data-depth="3"] {
@@ -78,9 +79,7 @@ const href = "href" in heading ? heading.href : propHref || `#${heading.slug}`
   }
 
   span {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    line-break: strict;
   }
 </style>

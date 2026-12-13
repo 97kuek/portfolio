@@ -14,12 +14,13 @@ export const getDisplayName = (locale: SiteLocale): string => {
 export const getTagline = (locale: SiteLocale) =>
   locale === "ja" ? PROFILE.taglineJa || PROFILE.tagline : PROFILE.tagline
 
-export type ProfileLinkLocation = "header" | "about" | "footer"
+export type ProfileLinkLocation = "header" | "about" | "footer" | "author"
 
 const configuredKeys = Object.keys(PROFILE.links)
 const placements = {
   header: ["email", "cv", "googleScholar", "x"],
   about: configuredKeys,
+  author: ["github", "linkedin"],
   footer: ["email", ...configuredKeys, "rss"],
 }
 const nonIdentity = new Set(["cv", "resume", "rss", "email", "calendar"])

@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content"
 
+import { entryNavigation } from "@/lib/entry-navigation"
 import { SITE } from "@site-config"
 import Layout from "@/layouts/Layout.astro"
 import ArticleBody from "@/components/base/ArticleBody.astro"
@@ -9,16 +10,14 @@ import PostTaxonomy from "@/components/blog/PostTaxonomy.astro"
 import PostMetadata from "@/components/blog/PostMetadata.astro"
 import EntryNavigation from "@/components/layout/EntryNavigation.astro"
 import ContentList from "@/components/base/ContentList.astro"
+import AuthorProfile from "@/components/blog/AuthorProfile.astro"
 import ShareActions from "@/components/blog/ShareActions.astro"
 import Comments from "@/components/interactions/Comments.astro"
 import Reactions from "@/components/interactions/Reactions.astro"
 import TOCHeader from "@/components/toc/TOCHeader.astro"
+import { getRelatedPosts } from "@/lib/blog/archive"
 import { getMetadata } from "@/lib/blog"
-import {
-  getPostsInLocale,
-  getRelatedPosts,
-  withMetadata,
-} from "@/lib/blog/listing"
+import { getPostsInLocale, withMetadata } from "@/lib/blog/listing"
 import type { Post } from "@/lib/blog/types"
 import { getContentLocale, getContentSlug } from "@/lib/content-locale"
 import { interactionTarget } from "@/lib/interactions"
@@ -47,13 +46,36 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS
 // language versions of a post share one thread.
 const target = interactionTarget("blog", getContentSlug(post.id, post.data))
 
+const translation = (
+  await getPostsInLocale(locale === "ja" ? "en" : "ja")
+).find(
+  ({ id, data }) =>
+    getContentSlug(id, data) === getContentSlug(post.id, post.data),
+)
+const translated = translation ? (await render(translation)).headings : []
+// A translated section may have more subheadings. In that case only pair
+// top-level sections, and keep the plain article link if those differ too.
+const sameOutline =
+  headings.length === translated.length &&
+  headings.every(({ depth }, index) => depth === translated[index].depth)
+const sections = ({ depth }: { depth: number }) => sameOutline || depth === 2
+const source = headings.filter(sections)
+const destination = translated.filter(sections)
+const anchors =
+  source.length > 0 && source.length === destination.length
+    ? source.map(({ slug }, index) => [slug, destination[index].slug])
+    : undefined
+
 const ui = getUIStrings(locale)
 
-const relatedPosts = await withMetadata(
-  await getRelatedPosts(post, SITE.blog.relatedPostCount),
+const { older, newer, remaining } = entryNavigation(
+  post,
+  await getPostsInLocale(locale),
+  SITE.href,
 )
-
-const localePosts = await getPostsInLocale(locale)
+const relatedPosts = await withMetadata(
+  getRelatedPosts(post, remaining, SITE.blog.relatedPostCount),
+)
 ---
 
 <Layout
@@ -71,12 +93,21 @@ const localePosts = await getPostsInLocale(locale)
 >
   {showToc && <TOCHeader slot="toc-header" headings={tocHeadings} />}
 
-  <article data-post={getContentSlug(post.id, post.data)}>
-    <header class="post-header">
+  <article
+    data-post={getContentSlug(post.id, post.data)}
+    data-translated-headings={anchors && JSON.stringify(anchors)}
+    data-pagefind-filter="type:blog"
+  >
+    <header
+      class="post-header"
+      data-pagefind-filter={post.data.projectTitle ? "type:projects" : undefined}
+      data-project-title={post.data.projectTitle}
+      data-pagefind-meta={post.data.projectTitle ? "project[data-project-title]" : undefined}
+    >
       <PostTaxonomy tags={post.data.tags} />
       <h1 id="post-title">{post.data.title}</h1>
       {post.data.description && (
-          <p class="post-description">{post.data.description}</p>
+          <p class="post-description" data-pagefind-meta="description">{post.data.description}</p>
         )}
       <PostMetadata {...metadata} variant="full" class="post-meta" />
     </header>
@@ -103,6 +134,7 @@ const localePosts = await getPostsInLocale(locale)
         class="post-share"
       />
     </div>
+    {metadata.authors.some(author => author.name === SITE.author) && <AuthorProfile />}
   </article>
 
   {relatedPosts.length > 0 && (
@@ -114,8 +146,33 @@ const localePosts = await getPostsInLocale(locale)
 
   <div data-pagefind-ignore><Comments target={target} /></div>
 
-  <EntryNavigation current={post} entries={localePosts} />
+  <EntryNavigation current={post} {older} {newer} />
 </Layout>
+
+<script>
+  // Resolve the current heading only on activation, including keyboard clicks.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest<HTMLAnchorElement>(
+      "a[data-language-switch]",
+    )
+    if (!link) return
+    const data = document.querySelector<HTMLElement>(
+      "article[data-translated-headings]",
+    )?.dataset.translatedHeadings
+    if (!data) return
+    const anchors: [string, string][] = JSON.parse(data)
+    const line =
+      parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingBlockStart,
+      ) + 1
+    link.hash =
+      anchors.reverse().find(([id]) => {
+        const heading = document.getElementById(id)
+        return heading && heading.getBoundingClientRect().top <= line
+      })?.[1] ?? ""
+  })
+</script>
 
 <style>
   .related-posts {
@@ -131,7 +188,8 @@ const localePosts = await getPostsInLocale(locale)
 
   article {
     display: grid;
-    gap: var(--space-m);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s-m);
   }
 
   [data-post="prompt-engineering"] :global(prose-content strong) {
@@ -156,8 +214,8 @@ const localePosts = await getPostsInLocale(locale)
     margin: 0;
     font-size: var(--step-2);
     font-weight: var(--font-weight-medium);
-    line-height: calc(var(--leading-offset) + 1em);
-    text-wrap: balance;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   .post-description {
@@ -165,12 +223,28 @@ const localePosts = await getPostsInLocale(locale)
     max-inline-size: 68ch;
     color: var(--muted-foreground);
     text-wrap: pretty;
+    line-height: 1.55;
   }
 
   :global(.post-meta) {
-    margin-block-start: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
     padding-block-start: var(--space-2xs);
     border-block-start: 1px solid var(--border);
+  }
+
+  @media (width < 40rem) {
+    .post-header h1 {
+      font-size: 1.3125rem;
+    }
+
+    .post-description {
+      font-size: var(--step--1);
+    }
+
+    :global(.post-meta) {
+      margin-block-start: 0;
+      padding-block-start: var(--space-3xs);
+    }
   }
 
   .post-cover {

@@ -36,16 +36,15 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // The palette is a development reference for the theme's own tokens,
-      // not a page anyone should reach from a search result.
-      filter: (page) =>
-        !/\/blog\/[^/]+\/[^/]+\/?$/.test(page) &&
-        !/\/people\/[^/]+\/?$/.test(page) &&
-        !page.includes("/blog/tags/") &&
-        !page.includes("/blog/stages/") &&
-        !page.includes("/palette") &&
-        !page.includes("/search") &&
-        !page.includes("/404"),
+      // Match reserved routes only. Article slugs can contain words such
+      // as "search", and nested article URLs have their own canonical page.
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/^\/en(?=\/)/, "")
+        return (
+          !/^\/(?:palette|search|404)\/?$/.test(path) &&
+          !/^\/(?:people|blog\/(?:tags|stages|page))\/.+/.test(path)
+        )
+      },
     }),
   ],
   // Cache the shared copy handler, and keep Pagefind's runtime import out of

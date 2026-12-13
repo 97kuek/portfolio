@@ -1,9 +1,12 @@
+import { readFeed } from "./read-feed.mjs"
 import assert from "node:assert/strict"
 import { readdir, readFile, stat } from "node:fs/promises"
 import path from "node:path"
 
 import sharp from "sharp"
+import { decodeHTML } from "entities"
 
+import { unusedImages } from "./output-images.mjs"
 import { inlineScripts, scriptHash } from "./add-csp-meta.mjs"
 
 const distDir = path.resolve("dist")
@@ -72,9 +75,63 @@ const getStructuredData = (html, pathname) => {
   return JSON.parse(match[1])
 }
 
+assert.equal(
+  (await unusedImages(distDir)).length,
+  0,
+  "Unused images in deployable assets",
+)
 const htmlFiles = await collectHtml(distDir)
 assert.ok(htmlFiles.length > 0, "No generated HTML found; run pnpm build first")
 const postCards = new Set()
+const sitemap = await readFile(path.join(distDir, "sitemap-0.xml"), "utf8")
+const listed = new Set(
+  [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+    decodeHTML(match[1]),
+  ),
+)
+const seen = new Set()
+function checkMetadata(html, page, relative) {
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+  assert.equal(
+    canonical,
+    page.url,
+    relative + ": canonical and JSON-LD disagree",
+  )
+  assert.ok(
+    html.includes(`property="og:url" content="${canonical}"`),
+    relative + ": OG URL",
+  )
+  const description = html.match(
+    /<meta name="description" content="([^"]*)"/,
+  )?.[1]
+  assert.ok(description?.trim(), relative + ": missing description")
+  assert.equal(
+    decodeHTML(description),
+    page.description,
+    relative + ": description mismatch",
+  )
+  if (html.includes('name="robots" content="noindex')) {
+    assert.ok(!listed.has(canonical), relative + ": noindex in sitemap")
+    return
+  }
+  assert.ok(!seen.has(canonical), relative + ": duplicate canonical")
+  seen.add(canonical)
+  if (
+    ["ProfilePage", "BlogPosting", "SoftwareSourceCode"].includes(page["@type"])
+  ) {
+    assert.ok(listed.has(canonical), relative + ": missing in sitemap")
+  }
+  if (page["@type"] === "BlogPosting") {
+    assert.equal(page.mainEntityOfPage?.["@id"], canonical)
+    assert.ok(page.headline && page.author?.name && page.datePublished)
+    assert.ok(
+      html.includes(
+        page.inLanguage.startsWith("en") ? "Share on X" : "Xで共有",
+      ) || !html.includes("x.com/intent/tweet"),
+      relative + ": wrong sharing label",
+    )
+  }
+}
 
 async function checkSocialCard(html, page, relative) {
   const image = new URL(page.image)
@@ -114,7 +171,9 @@ async function checkSocialCard(html, page, relative) {
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8")
   const relative = path.relative(distDir, file)
-  await checkSocialCard(html, getStructuredData(html, relative), relative)
+  const page = getStructuredData(html, relative)
+  checkMetadata(html, page, relative)
+  await checkSocialCard(html, page, relative)
   assert.match(
     html,
     /<main[^>]*id="main-content"/,
@@ -194,11 +253,54 @@ for (const file of htmlFiles) {
   }
 }
 
+for (const url of listed)
+  assert.ok(seen.has(url), "Sitemap entry lacks a canonical page: " + url)
+
 const directory = await readFile(path.join(distDir, "llms.txt"), "utf8")
 for (const prefix of ["", "/en"]) {
   const blog = await readOutput(prefix + "/blog")
   assert.ok(!blog.includes('class="feed-actions"'))
   assert.ok(!blog.includes('href="' + prefix + "/blog/stages/"))
+  const feed = readFeed(
+    await readFile(path.join(distDir, prefix, "rss.xml"), "utf8"),
+  )
+  const pages = [blog]
+  for (const name of await readdir(
+    path.join(distDir, prefix, "blog/page"),
+  ).catch(() => [])) {
+    if (name.endsWith(".html"))
+      pages.push(await readOutput(prefix + "/blog/page/" + name.slice(0, -5)))
+  }
+  const listing = pages.flatMap((html) =>
+    [
+      ...html.matchAll(
+        /<h2 class="content-row-title"[^>]*>[\s\S]*?<a href="([^"]+)"/g,
+      ),
+    ].map((m) => new URL(m[1], "https://localhost").pathname),
+  )
+  assert.deepEqual(
+    listing.sort(),
+    feed.map((item) => item.path).sort(),
+    "All archive pages must match the locale feed",
+  )
+  for (const item of feed) {
+    const html = await readOutput(item.path)
+    const data = getStructuredData(html, item.path)
+    assert.equal(data["@type"], "BlogPosting")
+    assert.equal(item.title, data.headline)
+    assert.equal(item.guid, data.url + "/")
+    assert.ok(item.creator.includes(data.author.name))
+    assert.equal(item.updated, data.dateModified ?? data.datePublished)
+    if (html.includes('class="post-cover"')) {
+      assert.ok(item.thumbnail)
+      assert.ok(
+        (
+          await stat(path.join(distDir, new URL(item.thumbnail).pathname))
+        ).isFile(),
+      )
+    }
+    assert.ok(directory.includes(data.url))
+  }
   for (const [from, to] of [
     ["/blog/hello", (prefix || "/") + "#profile"],
     ["/projects/wasa-chat", prefix + "/blog/hello"],
@@ -249,8 +351,6 @@ for (const prefix of ["", "/en"]) {
 
   for (const [slug, expectedType] of [
     ["/blog/hello", "BlogPosting"],
-    ["/blog/ai-poc", "BlogPosting"],
-    ["/blog/prompt-engineering", "BlogPosting"],
     ["/blog/jigjp-sabera-internship", "BlogPosting"],
     ["/projects/wasa-chat", "SoftwareSourceCode"],
   ]) {
@@ -275,7 +375,7 @@ for (const file of await readdir(path.join(distDir, "og/blog"), {
   if (file.endsWith(".png"))
     assert.ok(
       postCards.has(`/og/blog/${file}`),
-      `Unpublished social card: ${file}`,
+      "Image for unpublished post in generated social cards",
     )
 }
 

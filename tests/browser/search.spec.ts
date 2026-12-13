@@ -166,3 +166,113 @@ test("RSS links are canonical and existing article IDs stay stable", async ({
     }
   }
 })
+
+for (const prefix of ["", "/en"]) {
+  test(`narrow searches by type and tag (${prefix || "ja"})`, async ({
+    page,
+  }) => {
+    await page.goto(`${prefix}/search?type=blog&tag=intro`)
+    const kind = page.locator('select[name="type"]')
+    const tag = page.locator('select[name="tag"]')
+    const results = page.locator(".search-result h2 a")
+    await expect(kind).toHaveValue("blog")
+    await expect(tag).toHaveValue("intro")
+    await expect(results).toHaveAttribute("href", `${prefix}/blog/hello`)
+    await expect(page.locator("site-search [data-status]")).toHaveText(
+      prefix ? "1 result" : "1件見つかりました",
+    )
+    const input = page.locator("#search-input")
+    await input.fill("ＷＡＳＡ　Ｃｈａｔ")
+    await input.press("Enter")
+    await expect(results).toHaveAttribute("href", `${prefix}/blog/hello`)
+    await kind.selectOption("projects")
+    await expect(tag).toBeDisabled()
+    await expect(results).toHaveAttribute(
+      "href",
+      `${prefix}/projects/wasa-chat`,
+    )
+    expect(new URL(page.url()).searchParams.has("tag")).toBe(false)
+    await page.locator("a[data-language-switch]").click()
+    const other = prefix ? "" : "/en"
+    await expect(kind).toHaveValue("projects")
+    await expect(input).toHaveValue("ＷＡＳＡ　Ｃｈａｔ")
+    await expect(results).toHaveAttribute("href", `${other}/projects/wasa-chat`)
+    await kind.selectOption("")
+    await tag.selectOption("intro")
+    await expect(results).toHaveAttribute("href", `${other}/blog/hello`)
+    await page.reload()
+    await expect(tag).toHaveValue("intro")
+    await expect(results).toHaveAttribute("href", `${other}/blog/hello`)
+  })
+
+  test(`accept alternate spellings without changing search language (${prefix || "ja"})`, async ({
+    page,
+  }) => {
+    await page.goto(`${prefix}/search`)
+    const input = page.locator("#search-input")
+    for (const [query, path] of [
+      ["UEKI Keitaro", "/"],
+      ["wasachat", "/projects/wasa-chat"],
+      [prefix ? "自己紹介" : "Introduction", "/blog/hello"],
+    ]) {
+      await input.fill(query)
+      await input.press("Enter")
+      const href = path === "/" ? prefix || "/" : prefix + path
+      await expect(
+        page.locator(`.search-result h2 a[href="${href}"]`),
+      ).toBeVisible()
+      await expect(input).toHaveValue(query)
+    }
+  })
+
+  test(`find the author by role, organization and kana without bypassing filters (${prefix || "ja"})`, async ({
+    page,
+  }) => {
+    await page.goto(`${prefix}/search`)
+    const input = page.locator("#search-input")
+    const profile = page.locator(`.search-result h2 a[href="${prefix || "/"}"]`)
+    const first = page.locator(".search-result h2 a").first()
+    for (const query of [
+      "AIエンジニア",
+      "AI Engineer",
+      "ＭＬ　Ｒｅｓｅａｒｃｈｅｒ",
+      "早稲田",
+      "Waseda",
+      "うえき けいたろう",
+      "ｳｴｷｹｲﾀﾛｳ",
+      "neoAI",
+    ]) {
+      await input.clear()
+      await input.press("Enter")
+      await expect(profile).toHaveCount(0)
+      await input.fill(query)
+      await input.press("Enter")
+      await expect(first).toHaveAttribute("href", prefix || "/")
+    }
+    await page.locator('select[name="tag"]').selectOption("intro")
+    await expect(profile).toHaveCount(0)
+    await page.locator('select[name="tag"]').selectOption("")
+    await expect(profile).toBeVisible()
+    await page.locator('select[name="type"]').selectOption("projects")
+    await expect(profile).toHaveCount(0)
+  })
+
+  test(`recover from a missing URL with localized profile, posts and search (${prefix || "ja"})`, async ({
+    page,
+  }) => {
+    const response = await page.goto(`${prefix}/missing-page`)
+    expect(response?.status()).toBe(404)
+    await expect(
+      page.locator(`main .destinations a[href="${prefix || "/"}"]`),
+    ).toBeVisible()
+    await expect(
+      page.locator(`#latest-posts li a[href^="${prefix}/blog/"]`).first(),
+    ).toBeVisible()
+    await page.locator("#search-input").fill("WASA")
+    await page.locator('main form button[type="submit"]').click()
+    await expect(page).toHaveURL(new RegExp(`${prefix}/search[?]q=WASA$`))
+    await expect(
+      page.locator(`.search-result h2 a[href="${prefix}/projects/wasa-chat"]`),
+    ).toBeVisible()
+  })
+}

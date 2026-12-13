@@ -40,6 +40,7 @@ for (const locale of ["", "/en"]) {
         await expect(page.locator("post-comments [data-status]")).toContainText(
           locale ? "could not" : "読み込めません",
         )
+        await page.locator("post-comments summary").click()
         await page.locator('textarea[name="body"]').fill("comment-3")
         await page.locator(".comment-submit").click()
         await expect(page.locator(".comment-item")).toHaveCount(2)

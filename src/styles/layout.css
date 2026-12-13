@@ -19,23 +19,7 @@
   --space-xl-2xl: clamp(3rem, 2.4453rem + 2.7057vw, 4.5rem);
   --space-2xl-3xl: clamp(4rem, 2.9831rem + 4.9605vw, 6.75rem);
 
-  --grid-max-width: 75.94rem;
   --grid-gutter: var(--space-s-m);
-  --grid-columns: 12;
-  --grid-edge: max(
-    var(--grid-gutter),
-    (100% - var(--grid-max-width)) /
-    2 +
-    var(--grid-gutter)
-  );
-  --grid-column-width: calc(
-    (
-      min(100%, var(--grid-max-width)) -
-      (var(--grid-columns) + 1) *
-      var(--grid-gutter)
-    ) /
-    var(--grid-columns)
-  );
   --bar-gutter: max(var(--grid-gutter), (100% - var(--measure)) / 2);
   --bar-border-image: linear-gradient(
       to right,
@@ -44,9 +28,6 @@
       transparent 0
     )
     1;
-
-  --page-offset-top: var(--space-xl);
-  --page-offset-bottom: var(--space-m);
 }
 
 html {
@@ -55,6 +36,6 @@ html {
 
   scroll-padding-block-start: calc(
     var(--header-height, 3.5rem) +
-    var(--space-xs)
+    var(--space-s)
   );
 }

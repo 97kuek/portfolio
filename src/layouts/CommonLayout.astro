@@ -39,7 +39,7 @@ const resolvedBreadcrumbs = breadcrumbs ?? frontmatter?.breadcrumbs
 
   <section class="page-heading">
     <h1>{pageTitle}</h1>
-    {pageDescription && <p class="page-description">{pageDescription}</p>}
+    {pageDescription && <p class="page-description" data-pagefind-meta="description">{pageDescription}</p>}
     {pageModifiedTime && (
       <FormattedDate date={pageModifiedTime} class="page-modified" />
     )}

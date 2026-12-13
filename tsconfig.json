@@ -10,5 +10,5 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "playwright-report", "test-results"]
+  "exclude": ["dist", "output", "playwright-report", "test-results"]
 }

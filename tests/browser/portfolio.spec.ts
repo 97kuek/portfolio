@@ -1,3 +1,4 @@
+import { articlePath } from "./articles"
 import { expect, test } from "@playwright/test"
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -20,8 +21,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         "/experience",
         "/blog/hello",
         "/en/blog/hello",
-        "/blog/ai-poc",
-        "/en/blog/ai-poc",
+        articlePath("", "toc"),
+        articlePath("/en", "toc"),
         "/blog/jigjp-sabera-internship",
         "/en/blog/jigjp-sabera-internship",
         "/en/privacy",
@@ -112,7 +113,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }) => {
       for (const prefix of ["", "/en"]) {
         for (const full of [false, true]) {
-          await page.goto(prefix + (full ? "/experience" : "/"))
+          await page.goto(full ? `${prefix}/experience` : prefix || "/")
           const section = page.locator(full ? "main" : "#experience")
           const groups = section.locator("[data-experience-group]")
           await expect(groups.locator(full ? "h2" : "h3")).toHaveText(
@@ -125,10 +126,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           await expect(groups.last().locator("li").first()).toContainText(
             prefix ? "Waseda" : "早稲田",
           )
+          await expect(groups.last().locator("li").last()).toContainText(
+            prefix ? "Toin" : "桐蔭",
+          )
           if (full) {
-            await expect(groups.last().locator("li").last()).toContainText(
-              prefix ? "Toin" : "桐蔭",
-            )
             await expect(
               section.locator("#jigjp-sabera-internship"),
             ).toBeVisible()

@@ -31,9 +31,10 @@ const {
 /* Cloudflare Web Analytics. Only in a built site: a dev server would report
    every local reload as a visit. The token is public — it is read from the
    page by the beacon itself — so it lives in the site config. */
-const analyticsToken = import.meta.env.PROD
-  ? SITE.analytics?.cloudflareToken
-  : undefined
+const analyticsToken =
+  import.meta.env.PROD && !process.env.PORTFOLIO_LOCAL_PREVIEW
+    ? SITE.analytics?.cloudflareToken
+    : undefined
 ---
 
 <head>
@@ -42,6 +43,12 @@ const analyticsToken = import.meta.env.PROD
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, user-scalable=yes"
+  >
+  <meta
+    name="theme-color"
+    content="#eff1f5"
+    data-light="#eff1f5"
+    data-dark="#15151f"
   >
   <script is:inline>
     ;(() => {
@@ -57,6 +64,8 @@ const analyticsToken = import.meta.env.PROD
           : matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light"
+      const color = document.querySelector('meta[name="theme-color"]')
+      color.content = color.dataset[document.documentElement.dataset.theme]
     })()
   </script>
   <meta name="generator" content={Astro.generator}>
@@ -134,16 +143,6 @@ const analyticsToken = import.meta.env.PROD
   <meta name="twitter:image" content={image}>
   <meta name="twitter:image:alt" content={title}>
 
-  <meta
-    name="theme-color"
-    content="#15151f"
-    media="(prefers-color-scheme: dark)"
-  >
-  <meta
-    name="theme-color"
-    content="#eff1f5"
-    media="(prefers-color-scheme: light)"
-  >
   <meta name="color-scheme" content="light dark">
 
   <meta name="HandheldFriendly" content="True">
@@ -186,7 +185,7 @@ const analyticsToken = import.meta.env.PROD
     />
   )}
 
-  <ClientRouter />
+  <ClientRouter fallback="swap" />
 
   <slot />
 
