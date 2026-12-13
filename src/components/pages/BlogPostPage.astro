@@ -63,14 +63,8 @@ const ui = getUIStrings(locale)
   <article
     data-post={slug}
     data-translated-headings={anchors && JSON.stringify(anchors)}
-    data-pagefind-filter="type:blog"
   >
-    <header
-      class="post-header"
-      data-pagefind-filter={post.data.projectTitle ? "type:projects" : undefined}
-      data-project-title={post.data.projectTitle}
-      data-pagefind-meta={post.data.projectTitle ? "project[data-project-title]" : undefined}
-    >
+    <header class="post-header">
       <PostTaxonomy tags={post.data.tags} />
       <h1 id="post-title">{post.data.title}</h1>
       {post.data.description && (

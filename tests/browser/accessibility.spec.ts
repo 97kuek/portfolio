@@ -22,12 +22,14 @@ for (const prefix of ["", "/en"]) {
         prefix + "/blog",
         articlePath(prefix, "toc"),
         prefix + "/projects",
-        prefix + "/search?type=blog",
+        prefix + "/search?q=neoAI",
         prefix + "/missing-page",
       ]) {
         await page.goto(path)
         if (path.includes("search?"))
-          await expect(page.locator(".search-result").first()).toBeVisible()
+          await expect(
+            page.locator(".search-result mark").first(),
+          ).toBeVisible()
         await page.keyboard.press("Tab")
         await expect(page.locator(".skip-link")).toBeFocused()
         await page.keyboard.press("Enter")

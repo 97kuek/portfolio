@@ -105,11 +105,7 @@ const projects = defineCollection({
         doc: z.url().optional(),
         paper: z.url().optional(),
         url: z.url().optional(),
-        urlLabel: z.string().trim().min(1).optional(),
-        example: z
-          .string()
-          .regex(/^#[^\s#]+$/)
-          .optional(),
+        demo: z.url().optional(),
         release: z.url().optional(),
         types: z.array(ProjectTypeSchema).default([]),
         programmingLanguages: z.array(z.string().trim().min(1)).default([]),

@@ -42,16 +42,6 @@ const latestPosts = await withMetadata(
   description={getSiteDescription(locale)}
 >
   <Profile />
-  {projects.length > 0 && (
-    <Section
-      id="projects"
-      title={sectionLabel("projects", locale)}
-      moreLink={sectionPath("projects", locale)}
-    >
-      <ContentList entries={projects} preview />
-    </Section>
-  )}
-
   <Section
     id="experience"
     title={sectionLabel("experience", locale)}
@@ -64,6 +54,16 @@ const latestPosts = await withMetadata(
       limit={SITE.home.careerHighlightCount}
     />
   </Section>
+
+  {projects.length > 0 && (
+    <Section
+      id="projects"
+      title={sectionLabel("projects", locale)}
+      moreLink={sectionPath("projects", locale)}
+    >
+      <ContentList entries={projects} preview />
+    </Section>
+  )}
 
   {latestPosts.length > 0 && (
     <Section

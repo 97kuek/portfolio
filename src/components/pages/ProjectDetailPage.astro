@@ -60,7 +60,7 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
 >
   {showToc && <TOCHeader slot="toc-header" headings={tocHeadings} />}
 
-  <section class="project-meta" data-pagefind-filter="type:projects">
+  <section class="project-meta">
     <DateRange fromDate={fromDate} toDate={toDate} locale={locale} />
     <ProjectLinks links={links} />
   </section>

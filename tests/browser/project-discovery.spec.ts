@@ -6,7 +6,7 @@ for (const prefix of ["", "/en"]) {
   const story = `${prefix}/blog/jigjp-sabera-internship`
   const title = prefix ? "Hoshishirube" : "星導"
 
-  test(`a project story has one URL in both search categories (${locale})`, async ({
+  test(`a project story has one URL in listings and search (${locale})`, async ({
     page,
   }) => {
     for (const path of [home, `${prefix}/projects`]) {
@@ -20,40 +20,45 @@ for (const prefix of ["", "/en"]) {
         prefix ? "Audience Award" : "オーディエンス賞",
       )
     }
-    await page.goto(
-      `${prefix}/search?type=projects&q=${prefix ? "星導" : "Hoshishirube"}`,
-    )
-    const result = page.locator(".search-result h2 a")
-    await expect(result).toHaveAttribute("href", story)
-    await expect(result).toHaveText(title)
-    await page.locator('select[name="type"]').selectOption("blog")
-    await expect(result).toHaveAttribute("href", story)
+    await page.goto(`${prefix}/search?q=${prefix ? "星導" : "Hoshishirube"}`)
+    const result = page.locator(`.search-result h2 a[href="${story}"]`)
+    await expect(result).toHaveCount(1)
     await expect(result).not.toHaveText(title)
   })
 
-  test(`read a WASA answer without opening the member site (${locale})`, async ({
+  test(`show only public demos and source links in a consistent order (${locale})`, async ({
     page,
   }) => {
     await page.route("**/api/**", (route) =>
-      route.fulfill({ json: { comments: [], counts: {}, mine: [] } }),
+      route.fulfill({ json: { comments: [] } }),
     )
-    await page.goto(`${prefix}/projects`)
-    const links = page.locator("main .project-links")
-    await expect(links.locator('a[href*="hrs-ruddy"]')).toHaveText(
-      prefix ? "Course demo" : "学習用デモ",
-    )
-    await expect(links.locator('a[href*="wasa-chat.pages.dev"]')).toHaveText(
-      prefix ? "Member site" : "部員向けサイト",
-    )
-    await links
-      .getByRole("link", { name: prefix ? "Sample answer" : "回答例" })
-      .click()
-    await expect(page.locator("prose-content h2:target")).toContainText(
-      prefix ? "Sample answer" : "回答例",
-    )
+    const code = prefix ? "Source code" : "ソースコード"
+    const demo = prefix ? "Demo" : "デモ"
+    for (const path of [home, prefix + "/projects"]) {
+      await page.goto(path)
+      const listing = page.locator(path === home ? "#projects" : "main")
+      const links = (slug: string) =>
+        listing.locator(
+          `.content-row:has(a[href="${prefix}/projects/${slug}"]) .project-links a`,
+        )
+      await expect(links("wasa-chat")).toHaveText([code])
+      await expect(links("wasa-chat")).toHaveAttribute(
+        "href",
+        "https://github.com/97kuek/wasa-chat",
+      )
+      await expect(links("hrs")).toHaveText([demo, code])
+      await expect(links("hrs").first()).toHaveAttribute(
+        "href",
+        "https://hrs-ruddy.vercel.app",
+      )
+    }
+    await page.goto(prefix + "/projects/hrs")
+    await expect(page.locator("main .project-links a")).toHaveText([demo, code])
+    await page.goto(prefix + "/projects/wasa-chat")
+    await expect(page.locator("main .project-links a")).toHaveText([code])
     await expect(
       page.locator('prose-content img[src*="wasa-chat-answer"]'),
-    ).toBeInViewport()
+    ).toBeVisible()
   })
 
   test(`combine a name and affiliation when looking up the profile (${locale})`, async ({

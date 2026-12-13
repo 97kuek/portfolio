@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from "astro:content"
 
 import { PROJECT_LINK_TYPES, type ProjectLinkType } from "@icon-config"
 import { createBuildLoader } from "@/lib/build-loader"
-import { getContentHref, isContentInLocale } from "@/lib/content-locale"
+import { isContentInLocale } from "@/lib/content-locale"
 import type { Post } from "@/lib/blog/types"
 import { hasProjectDetail } from "@/lib/content-routes"
 import type { SiteLocale } from "@/lib/i18n"
@@ -11,34 +11,15 @@ import { getUIStrings } from "@/lib/ui-strings"
 export type Project = CollectionEntry<"projects">
 export { hasProjectDetail }
 
-const linkOrder: ProjectLinkType[] = [
-  "example",
-  "code",
-  "doc",
-  "paper",
-  "url",
-  "release",
-]
+const linkOrder: ProjectLinkType[] = ["demo", "code"]
 
-export const getProjectLinks = (project: Project) => {
-  const { data } = project
-  const ui = getUIStrings(data.lang)
-  const labels = { ...ui.projectLinks, example: ui.example }
+export const getProjectLinks = ({ data }: Project) => {
+  const labels = getUIStrings(data.lang).projectLinks
   return linkOrder.flatMap((type) => {
-    const target = data[type]
-    if (!target || (type === "example" && !hasProjectDetail(project))) return []
-    const href =
-      type === "example"
-        ? getContentHref(project.collection, project.id, data) + target
-        : target
-    return [
-      {
-        type,
-        href,
-        icon: PROJECT_LINK_TYPES[type].iconName,
-        label: type === "url" ? (data.urlLabel ?? labels.url) : labels[type],
-      },
-    ]
+    const href = data[type]
+    return href
+      ? [{ href, icon: PROJECT_LINK_TYPES[type].iconName, label: labels[type] }]
+      : []
   })
 }
 

@@ -22,6 +22,23 @@ for (const prefix of ["", "/en"]) {
     await first.click()
     await expect(page.locator("#profile")).toContainText("Keitaro Ueki")
     await expect(page.locator("#profile")).toContainText("植木 敬太郎")
+    await expect(page.locator("#profile")).toContainText(
+      prefix
+        ? "School of Fundamental Science and Engineering"
+        : "早稲田大学基幹理工学部情報通信学科に在学中",
+    )
+    const sections = ["experience", "projects", "blog"]
+    await expect(page.locator("main > section.section-block")).toHaveCount(3)
+    expect(
+      await page
+        .locator("main > section.section-block")
+        .evaluateAll((nodes) => nodes.map((n) => n.id)),
+    ).toEqual(sections)
+    expect(
+      await page
+        .locator(".desktop-nav a")
+        .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href"))),
+    ).toEqual(sections.map((id) => prefix + "/" + id))
     await expect(page.locator('#profile a[href^="mailto:"]')).toHaveCount(1)
     await expect(page.locator('#profile a[rel~="me"]')).toHaveCount(3)
     await expect(

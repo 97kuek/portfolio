@@ -102,7 +102,7 @@ export function titleAliases(entries: SearchEntry[], locale: SiteLocale) {
 }
 
 // A long Japanese title may tokenize differently in the index and query.
-// Select its indexed URL directly, retaining the reader's type and tag filters.
+// Select the indexed URL directly when a title or alias identifies one page.
 export function matchingEntry(aliases: Map<string, string>, term: string) {
   const exact = aliases.get(term)
   if (exact || term.length < 3) return exact

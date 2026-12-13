@@ -11,19 +11,17 @@ import {
 import { getSiteDescription } from "@site-config"
 import { getSiteLocale, localizedPath } from "@/lib/i18n"
 import { getAllPostsAndSubposts } from "@/lib/blog"
-import { getTaxonomyEntries } from "@/lib/blog/taxonomy"
 import { getProjects, hasProjectDetail } from "@/lib/projects"
 import { profileSearchKeys, titleAliases } from "@/lib/search-terms"
-import { sectionCrumb, sectionLabel } from "@/lib/sections"
+import { sectionCrumb } from "@/lib/sections"
 import { getUIStrings } from "@/lib/ui-strings"
 
 const locale = getSiteLocale(Astro.url.pathname)
 const isEnglish = locale === "en"
 const ui = getUIStrings(locale)
-const [posts, projects, tags, current] = await Promise.all([
+const [posts, projects, current] = await Promise.all([
   getAllPostsAndSubposts(),
   getProjects(hasProjectDetail),
-  getTaxonomyEntries(locale, "tag"),
   getCollection("experience", ({ data }) => !data.endDate),
 ])
 const terms = titleAliases([...posts, ...projects], locale)
@@ -54,20 +52,7 @@ const aliases = profileSearchKeys({
     data-result-count={ui.searchResultCount}
     class="search"
   >
-    <form class="search-form" role="search" data-form>
-      <div class="filters">
-        <select name="type" aria-label={ui.searchType}>
-          <option value="">{ui.searchAll}</option>
-          <option value="blog">{ui.searchPosts}</option>
-          <option value="projects">{sectionLabel("projects", locale)}</option>
-        </select>
-        {tags.length > 0 && (
-          <select name="tag" aria-label={ui.searchTag}>
-            <option value="">{ui.searchAllTags}</option>
-            {tags.map(({ value }) => <option value={value}>#{value}</option>)}
-          </select>
-        )}
-      </div>
+    <form role="search" data-form>
       <SearchField />
     </form>
 
@@ -94,34 +79,6 @@ const aliases = profileSearchKeys({
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
-  }
-
-  .search-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs);
-  }
-
-  .filters {
-    display: flex;
-    gap: var(--space-2xs);
-    font-size: var(--step--1);
-  }
-
-  select {
-    min-inline-size: 0;
-    min-block-size: var(--control-size);
-    max-inline-size: 50%;
-    padding-inline: var(--space-2xs);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--background);
-    color: var(--foreground);
-  }
-
-  select:disabled {
-    color: var(--muted-foreground);
-    opacity: 0.7;
   }
 
   .search-status {
@@ -167,7 +124,7 @@ const aliases = profileSearchKeys({
 
   .search-result mark {
     background: color-mix(in oklab, var(--accent) 22%, transparent);
-    color: inherit;
+    color: var(--foreground);
   }
 </style>
 

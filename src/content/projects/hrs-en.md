@@ -8,8 +8,7 @@ description: "Three of us built this hotel booking app in three weeks for a univ
 fromDate: "2026-06"
 toDate: "2026-07"
 code: "https://github.com/97kuek/HRS"
-url: "https://hrs-ruddy.vercel.app"
-urlLabel: "Course demo"
+demo: "https://hrs-ruddy.vercel.app"
 types:
   - "coursework"
   - "product"

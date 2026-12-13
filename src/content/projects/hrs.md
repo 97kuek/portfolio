@@ -6,8 +6,7 @@ description: "大学の課題として、3人でホテル予約システムを3�
 fromDate: "2026-06"
 toDate: "2026-07"
 code: "https://github.com/97kuek/HRS"
-url: "https://hrs-ruddy.vercel.app"
-urlLabel: "学習用デモ"
+demo: "https://hrs-ruddy.vercel.app"
 types:
   - "coursework"
   - "product"
