@@ -43,7 +43,7 @@ function cardURL(path: string, { image, ...text }: SocialCard) {
     image &&
     ((Reflect.get(image, "clone") as ImageMetadata | undefined) ?? image)
   const version = createHash("sha256")
-    .update(JSON.stringify([5, text, cover?.src]))
+    .update(JSON.stringify([6, text, cover?.src]))
     .digest("hex")
     .slice(0, 12)
   return `/og/${path}.png?v=${version}`

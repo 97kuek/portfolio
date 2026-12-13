@@ -10,11 +10,11 @@ import ProfileLinks from "./ProfileLinks.astro"
 import { getDisplayName, getTagline } from "./helper"
 import { Content as AboutContent } from "@/content/about.md"
 import { Content as AboutEnglishContent } from "@/content/about-en.md"
-import { getSiteLocale } from "@/lib/i18n"
+import { getOtherLocale, getSiteLocale } from "@/lib/i18n"
 import { PROFILE_AVATAR_SIZES, PROFILE_AVATAR_WIDTH } from "@/lib/layout"
 
 const locale = getSiteLocale(Astro.url.pathname)
-const otherLocale = locale === "en" ? "ja" : "en"
+const otherLocale = getOtherLocale(locale)
 const displayName = getDisplayName(locale)
 const otherName = getDisplayName(otherLocale)
 ---

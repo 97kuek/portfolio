@@ -18,6 +18,9 @@ export const getSiteLocale = (pathname: string): SiteLocale =>
 
 export const getLocaleTag = (locale: SiteLocale): string => LOCALE_TAGS[locale]
 
+export const getOtherLocale = (locale: SiteLocale): SiteLocale =>
+  locale === DEFAULT_LOCALE ? PREFIXED_LOCALE : DEFAULT_LOCALE
+
 export const localizedPath = (href: string, locale: SiteLocale) => {
   if (locale === DEFAULT_LOCALE) return href
   return href === "/" ? LOCALE_PREFIX : `${LOCALE_PREFIX}${href}`
@@ -44,9 +47,7 @@ export const translatedPathFromAvailable = (
   availablePaths: ReadonlySet<string>,
 ): string | null => {
   const normalized = normalizePath(pathname)
-  const currentLocale = getSiteLocale(normalized)
-  const targetLocale: SiteLocale =
-    currentLocale === DEFAULT_LOCALE ? "en" : DEFAULT_LOCALE
+  const targetLocale = getOtherLocale(getSiteLocale(normalized))
   const candidate = normalizePath(
     localizedPath(stripLocalePrefix(normalized), targetLocale),
   )

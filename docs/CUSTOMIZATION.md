@@ -148,8 +148,8 @@ Current features include:
 - Inline and display math from `src/lib/math.ts`.
 - Code highlighting from `src/lib/expressive-code/`.
 - External-link attributes from `src/lib/external-links.ts`.
-- Heading ids and anchor links from `src/lib/heading-namespace.ts` and
-  `src/lib/heading-anchors.ts`.
+- Heading IDs and anchor links from `src/lib/heading-anchors.ts`. Each
+  document has its own counter for repeated headings.
 - Heading normalization from `src/plugins/satteri-normalize-headings.ts`.
 - Sidenotes from `src/plugins/satteri-sidenotes.ts`.
 

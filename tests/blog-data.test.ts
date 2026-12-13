@@ -1,7 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { taxonomyEntries, getRelatedPosts } from "../src/lib/blog/archive.ts"
+import {
+  taxonomyEntries,
+  getRelatedPosts,
+  pairPostsWithMetadata,
+} from "../src/lib/blog/archive.ts"
 import { contentRoutes } from "../src/lib/content-routes.ts"
 import type { Project } from "../src/lib/projects"
 import { createBlogDataLoader } from "../src/lib/blog/data.ts"
@@ -44,6 +48,21 @@ function loader(posts: Post[], cache = true, authors = [alice, bob]) {
     cache,
   })
 }
+
+void test("pairing posts keeps listing order and skips missing metadata", async () => {
+  const first = post("first", "2026-01-01")
+  const second = post("second", "2026-01-02")
+  const draft = post("draft", "2026-01-03", { draft: true })
+  const { metadata } = await loader([first, second, draft])()
+  const entries = pairPostsWithMetadata([second, draft, first], metadata)
+  assert.deepEqual(
+    entries.map(({ post, meta }) => [post.id, meta.id]),
+    [
+      ["second", "second"],
+      ["first", "first"],
+    ],
+  )
+})
 
 void test("published catalog excludes drafts and orders main posts and subposts", async () => {
   const entries = [

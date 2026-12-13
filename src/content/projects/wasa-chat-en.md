@@ -30,7 +30,7 @@ skills:
 selected: true
 ---
 
-## Overview
+## <span id="overview-1">Overview</span>
 
 I built a RAG chatbot for the handover at [WASA, my human-powered aircraft club at Waseda University](/en/blog/hello).
 
@@ -54,7 +54,7 @@ The index currently draws on the handover wiki, the official site, and the fligh
 
 ![Asking how to apply for a load test; the answer links back to the document it came from](../../assets/photos/wasa-chat-answer.png)
 
-## Features
+## <span id="features-1">Features</span>
 
 - Citation-backed chat, including questions with attached images
 - A shared assistant and up to 30 conversations of history

@@ -41,10 +41,8 @@ const { Content, headings } = await render(project)
 const tocHeadings = processRawHeadings(headings, SITE.tocMaxDepth)
 const showToc = tocHeadings.length >= MIN_TOC_HEADINGS
 const links = getProjectLinks(project)
-const target = interactionTarget(
-  "projects",
-  getContentSlug(project.id, project.data),
-)
+const slug = getContentSlug(project.id, project.data)
+const target = interactionTarget("projects", slug)
 
 const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
 ---
@@ -72,7 +70,7 @@ const projects = (await getProjectsInLocale(locale)).filter(hasProjectDetail)
     <CoverImage
       image={image}
       alt={imageAlt}
-      seed={getContentSlug(project.id, project.data)}
+      seed={slug}
       widths={COVER_WIDTHS}
       sizes={COVER_SIZES}
       loading="eager"

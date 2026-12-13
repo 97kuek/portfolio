@@ -4,7 +4,7 @@ import { taxonomyPath } from "@/lib/blog/taxonomy"
 import { createBuildLoader } from "@/lib/build-loader"
 import { contentRoutes } from "@/lib/content-routes"
 import {
-  DEFAULT_LOCALE,
+  getOtherLocale,
   getSiteLocale,
   localizedPath,
   normalizePath,
@@ -63,8 +63,7 @@ export const getLanguageLinks = async (pathname: string) => {
     pathname,
     await getAvailablePaths(),
   )
-  const otherLocale =
-    getSiteLocale(pathname) === DEFAULT_LOCALE ? "en" : DEFAULT_LOCALE
+  const otherLocale = getOtherLocale(getSiteLocale(pathname))
 
   return {
     hasTranslation: translatedPath !== null,

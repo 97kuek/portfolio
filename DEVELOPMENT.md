@@ -109,6 +109,9 @@ and skips the build, browser tests, and deployment. Article Markdown under
 `src/content/`, `.pages.yml`, and all other files still require full validation.
 Missing or uncertain change history also requires full validation. The `check`
 job remains present in both paths so required checks can use the same name.
+Source checks run alongside the build. Four Playwright jobs each test one
+viewport against the same build artifact. The `check` job records the tested
+tree only after all four jobs pass.
 On a two-parent merge into `main`, CI reuses the browser test result only
 when the first parent matches the previous main tip and the second parent
 has a successful same-repository PR run of `ci.yml`. The successful browser

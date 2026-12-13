@@ -4,6 +4,11 @@ export type Post = CollectionEntry<"blog">
 
 export type AuthorData = InferEntrySchema<"people">
 
+export interface PostWithMeta {
+  post: Post
+  meta: PostMeta
+}
+
 /**
  * Post metadata with computed fields.
  * Extends the base post data with calculated information

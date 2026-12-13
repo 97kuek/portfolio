@@ -1,7 +1,6 @@
 ---
 import { render } from "astro:content"
 
-import { entryNavigation } from "@/lib/entry-navigation"
 import { SITE } from "@site-config"
 import Layout from "@/layouts/Layout.astro"
 import ArticleBody from "@/components/base/ArticleBody.astro"
@@ -15,11 +14,9 @@ import ShareActions from "@/components/blog/ShareActions.astro"
 import Comments from "@/components/interactions/Comments.astro"
 import Reactions from "@/components/interactions/Reactions.astro"
 import TOCHeader from "@/components/toc/TOCHeader.astro"
-import { getRelatedPosts } from "@/lib/blog/archive"
-import { getMetadata } from "@/lib/blog"
-import { getPostsInLocale, withMetadata } from "@/lib/blog/listing"
+import { getPostDetails } from "@/lib/blog/listing"
 import type { Post } from "@/lib/blog/types"
-import { getContentLocale, getContentSlug } from "@/lib/content-locale"
+import { translatedHeadingPairs } from "@/lib/content-locale"
 import { interactionTarget } from "@/lib/interactions"
 import { COVER_SIZES, COVER_WIDTHS } from "@/lib/layout"
 import { ogImagePath } from "@/lib/social-card"
@@ -32,50 +29,21 @@ interface Props {
 }
 
 const { post } = Astro.props
-const locale = getContentLocale(post.data)
-
-const metadata = await getMetadata(post.id)
-const { Content, headings } = await render(post)
+const [details, { Content, headings }] = await Promise.all([
+  getPostDetails(post),
+  render(post),
+])
+const { locale, slug, metadata, translation, older, newer, relatedPosts } =
+  details
 
 const tocHeadings = processRawHeadings(headings, SITE.tocMaxDepth)
 const showToc = tocHeadings.length >= MIN_TOC_HEADINGS
 
-// Navigation stays inside one language: the sibling of a Japanese post is the
-// previous Japanese post, not whichever translation happens to sit next to it.
-// Reactions and comments follow the writing, not the translation, so both
-// language versions of a post share one thread.
-const target = interactionTarget("blog", getContentSlug(post.id, post.data))
-
-const translation = (
-  await getPostsInLocale(locale === "ja" ? "en" : "ja")
-).find(
-  ({ id, data }) =>
-    getContentSlug(id, data) === getContentSlug(post.id, post.data),
-)
-const translated = translation ? (await render(translation)).headings : []
-// A translated section may have more subheadings. In that case only pair
-// top-level sections, and keep the plain article link if those differ too.
-const sameOutline =
-  headings.length === translated.length &&
-  headings.every(({ depth }, index) => depth === translated[index].depth)
-const sections = ({ depth }: { depth: number }) => sameOutline || depth === 2
-const source = headings.filter(sections)
-const destination = translated.filter(sections)
-const anchors =
-  source.length > 0 && source.length === destination.length
-    ? source.map(({ slug }, index) => [slug, destination[index].slug])
-    : undefined
-
+const target = interactionTarget("blog", slug)
+const anchors = translation
+  ? translatedHeadingPairs(headings, (await render(translation)).headings)
+  : undefined
 const ui = getUIStrings(locale)
-
-const { older, newer, remaining } = entryNavigation(
-  post,
-  await getPostsInLocale(locale),
-  SITE.href,
-)
-const relatedPosts = await withMetadata(
-  getRelatedPosts(post, remaining, SITE.blog.relatedPostCount),
-)
 ---
 
 <Layout
@@ -94,7 +62,7 @@ const relatedPosts = await withMetadata(
   {showToc && <TOCHeader slot="toc-header" headings={tocHeadings} />}
 
   <article
-    data-post={getContentSlug(post.id, post.data)}
+    data-post={slug}
     data-translated-headings={anchors && JSON.stringify(anchors)}
     data-pagefind-filter="type:blog"
   >
@@ -115,7 +83,7 @@ const relatedPosts = await withMetadata(
     {post.data.image && <div class="post-cover">
       <CoverImage
         image={post.data.image}
-        seed={getContentSlug(post.id, post.data)}
+        seed={slug}
         widths={COVER_WIDTHS}
         sizes={COVER_SIZES}
         loading="eager"

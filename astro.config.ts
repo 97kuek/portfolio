@@ -9,8 +9,7 @@ import {
 import { temmlMath } from "./src/lib/math"
 import { calloutDirective } from "./src/lib/callout"
 import { externalLinks } from "./src/lib/external-links"
-import { headingNamespace } from "./src/lib/heading-namespace"
-import { headingAnchors } from "./src/lib/heading-anchors"
+import { headingPlugins } from "./src/lib/heading-anchors"
 import { imageFigures } from "./src/plugins/satteri-image-figures"
 import { youtubeEmbed } from "./src/plugins/satteri-youtube"
 import { toggleDirective } from "./src/plugins/satteri-toggle"
@@ -80,8 +79,7 @@ export default defineConfig({
         // code block would carry the stylesheet.
         blockExpressiveCode,
         ...satteriSidenotes(),
-        headingNamespace(),
-        headingAnchors(),
+        ...headingPlugins,
       ],
     }),
   },

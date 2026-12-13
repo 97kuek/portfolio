@@ -7,6 +7,15 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
 })
 
+test("an untranslated article shows its language without a link to another page", async ({
+  page,
+}) => {
+  await page.goto("/blog/handwritten-forms")
+  await expect(page.locator("header").getByText("日本語のみ")).toBeVisible()
+  await expect(page.locator("[data-language-switch]")).toHaveCount(0)
+  await expect(page.locator('link[hreflang^="en"]')).toHaveCount(0)
+})
+
 test("switching article language keeps the current section in both directions", async ({
   page,
 }) => {

@@ -8,6 +8,8 @@ import { getSiteLocale, type SiteLocale } from "./i18n.ts"
  */
 const UI_STRINGS = {
   en: {
+    switchLanguage: "JA · Switch to Japanese",
+    singleLanguage: "English only",
     backToTop: "Back to top",
     footnotes: "Footnotes",
     footnoteBackref: "Back to reference {n}",
@@ -46,6 +48,7 @@ const UI_STRINGS = {
     commentEmpty: "No comments yet. Be the first.",
     commentFailed: "Could not post the comment. Please try again.",
     commentLoadFailed: "Comments could not be loaded.",
+    commentRetry: "Retry loading comments",
     commentLoadOlder: "Load earlier comments",
     commentLoading: "Loading…",
     commentName: "Name (optional)",
@@ -136,6 +139,8 @@ const UI_STRINGS = {
     updated: "Updated",
   },
   ja: {
+    switchLanguage: "EN · 英語に切り替える",
+    singleLanguage: "日本語のみ",
     backToTop: "ページ上部へ戻る",
     footnotes: "脚注",
     footnoteBackref: "参照{n}に戻る",
@@ -175,6 +180,7 @@ const UI_STRINGS = {
     commentFailed:
       "コメントを送信できませんでした。時間をおいて再度お試しください。",
     commentLoadFailed: "コメントを読み込めませんでした。",
+    commentRetry: "コメントを再読み込み",
     commentLoadOlder: "以前のコメントを読み込む",
     commentLoading: "読み込み中…",
     commentName: "お名前（任意）",

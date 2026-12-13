@@ -44,65 +44,67 @@ jobs:
           GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: node scripts/ci-browser.mjs
 
-  check:
+  quality:
     needs: scope
-    if: always()
+    if: needs.scope.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful scope check
-        env:
-          SCOPE_RESULT: ${{ needs.scope.result }}
-        run: test "$SCOPE_RESULT" = success
-
       - uses: actions/checkout@v7
-        if: needs.scope.outputs.docs_only != 'true'
         with:
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
-        if: needs.scope.outputs.docs_only != 'true'
 
       - uses: actions/setup-node@v7
-        if: needs.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Check translation freshness
-        if: needs.scope.outputs.docs_only != 'true'
         continue-on-error: true
         run: pnpm check:translations
 
       - name: Format check
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm format:check
 
       - name: Lint
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm lint
 
       - name: Style architecture
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm lint:styles
 
       - name: Markdown plugins
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm test:markdown
 
       - name: Unit tests
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm test:unit
 
       - name: Type check
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm astro check
 
+  build:
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Reuse public link previews
-        if: needs.scope.outputs.docs_only != 'true'
         uses: actions/cache@v5
         with:
           path: node_modules/.cache/link-cards
@@ -110,43 +112,92 @@ jobs:
           restore-keys: link-cards-v1-
 
       - name: Build
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm build
 
       - name: Generated HTML check
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm test:html
 
       - name: Link check
-        if: needs.scope.outputs.docs_only != 'true'
         run: pnpm test:links
 
-      - name: Install browser
-        if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: ${{ needs.scope.outputs.browser_step || 'Browser regression tests' }}
-        if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
-        run: pnpm test:browser
-
-      - name: Save validated site
-        if: needs.scope.outputs.docs_only != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Save site for browser tests and deployment
         uses: actions/upload-artifact@v4
         with:
           name: validated-site
           path: dist/
           include-hidden-files: true
           if-no-files-found: error
+          compression-level: 0
           retention-days: 1
 
-      - uses: actions/upload-artifact@v4
-        if: failure() && needs.scope.outputs.docs_only != 'true'
+  browser:
+    needs: [scope, build]
+    if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, tablet, mobile, small-mobile]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          name: browser-report
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-site
+          path: dist/
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser regression tests
+        run: pnpm test:browser --project="${{ matrix.project }}"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-report-${{ matrix.project }}
           path: playwright-report/
+
+  # Keep one required check and record the tree only after every viewport passed.
+  check:
+    needs: [scope, quality, build, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful checks for this change
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          DOCS_ONLY: ${{ needs.scope.outputs.docs_only }}
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          test "$SCOPE_RESULT" = success
+          if [ "$DOCS_ONLY" != true ]; then
+            test "$QUALITY_RESULT" = success
+            test "$BUILD_RESULT" = success
+          fi
+
+      - name: ${{ needs.scope.outputs.browser_step || 'Browser regression tests' }}
+        if: needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.browser_verified != 'true'
+        env:
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: test "$BROWSER_RESULT" = success
 
   deploy:
     needs: [scope, check]
-    if: needs.scope.outputs.docs_only != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.scope.result == 'success' &&
+      needs.scope.outputs.docs_only != 'true' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit

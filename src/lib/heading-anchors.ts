@@ -1,8 +1,34 @@
+import { fileURLToPath } from "node:url"
 import GithubSlugger from "github-slugger"
 import { h } from "hastscript"
 import { defineHastPlugin } from "satteri"
 
-export function headingAnchors() {
+const SUBPOST = /\/blog\/[^/]+\/(?!index\.md$)([^/]+)\.md$/
+
+// Satteri calls each factory per document so duplicate headings are numbered locally.
+export const headingPlugins = [headingNamespace, headingAnchors]
+
+function headingNamespace() {
+  const slugger = new GithubSlugger()
+  return defineHastPlugin({
+    name: "heading-namespace",
+    element: {
+      filter: ["h1", "h2", "h3", "h4", "h5", "h6"],
+      visit(node, ctx) {
+        const path = ctx.fileURL ? fileURLToPath(ctx.fileURL) : ""
+        const match = SUBPOST.exec(path)
+        if (!match) return
+        ctx.setProperty(
+          node,
+          "id",
+          `${match[1]}-${slugger.slug(ctx.textContent(node))}`,
+        )
+      },
+    },
+  })
+}
+
+function headingAnchors() {
   const slugger = new GithubSlugger()
   return defineHastPlugin({
     name: "heading-anchors",

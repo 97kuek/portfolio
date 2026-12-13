@@ -1,4 +1,15 @@
-import type { Post } from "./types"
+import type { Post, PostMeta, PostWithMeta } from "./types"
+
+/** Keep the requested order and omit posts missing from the current catalog. */
+export function pairPostsWithMetadata(
+  posts: Post[],
+  metadata: ReadonlyMap<string, PostMeta>,
+): PostWithMeta[] {
+  return posts.flatMap((post) => {
+    const meta = metadata.get(post.id)
+    return meta ? [{ post, meta }] : []
+  })
+}
 
 export type TaxonomyKind = "tag" | "stage"
 

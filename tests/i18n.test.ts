@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
+import { translatedHeadingPairs } from "../src/lib/content-locale.ts"
 import {
+  getOtherLocale,
   getSiteLocale,
   localizedPath,
   normalizePath,
@@ -20,10 +22,36 @@ const availablePaths = new Set([
 ])
 
 void test("locale helpers handle the default and prefixed routes", () => {
+  assert.equal(getOtherLocale("ja"), "en")
+  assert.equal(getOtherLocale("en"), "ja")
   assert.equal(getSiteLocale("/"), "ja")
   assert.equal(getSiteLocale("/en/projects"), "en")
   assert.equal(stripLocalePrefix("/en/blog/hello"), "/blog/hello")
   assert.equal(localizedPath("/projects", "en"), "/en/projects")
+})
+
+void test("translations preserve sections only when the outlines align", () => {
+  const ja = [
+    { depth: 2, slug: "はじめに" },
+    { depth: 3, slug: "例" },
+    { depth: 2, slug: "まとめ" },
+  ]
+  const en = [
+    { depth: 2, slug: "intro" },
+    { depth: 3, slug: "example" },
+    { depth: 2, slug: "summary" },
+  ]
+  assert.deepEqual(translatedHeadingPairs(ja, en), [
+    ["はじめに", "intro"],
+    ["例", "example"],
+    ["まとめ", "summary"],
+  ])
+  assert.deepEqual(translatedHeadingPairs([en[0], en[2]], ja), [
+    ["intro", "はじめに"],
+    ["summary", "まとめ"],
+  ])
+  assert.equal(translatedHeadingPairs(ja, en.slice(0, 2)), undefined)
+  assert.equal(translatedHeadingPairs([], []), undefined)
 })
 
 void test("translation lookup returns only an exact generated counterpart", () => {
