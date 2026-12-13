@@ -92,11 +92,13 @@ const aliases = profileSearchKeys({
 <style>
   .search {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
   }
 
   .search-form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
   }
 
@@ -124,6 +126,7 @@ const aliases = profileSearchKeys({
 
   .search-status {
     margin: 0;
+    overflow-wrap: anywhere;
     color: var(--muted-foreground);
     font-size: var(--step--1);
   }
