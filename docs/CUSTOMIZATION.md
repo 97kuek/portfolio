@@ -21,7 +21,7 @@ title: Example post
 description: Short social and SEO description.
 createdAt: 2026-01-15
 tags:
-  - research
+  - llm
 authors:
   - your-author-id
 draft: false

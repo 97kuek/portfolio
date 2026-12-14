@@ -74,7 +74,7 @@ for (const prefix of ["", "/en"]) {
     await page.reload()
     await expect(theme).toHaveAttribute("content", "#15151f")
     await page.goto(prefix + "/experience")
-    await expect(page.locator("main a[href*='linkedin.com']")).toBeVisible()
+    await expect(page.locator("main a[href*='linkedin.com']")).toHaveCount(0)
     await page.evaluate(() => {
       window.print = () => {
         document.body.setAttribute("data-printed", "yes")

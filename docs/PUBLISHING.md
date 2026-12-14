@@ -43,6 +43,10 @@ https://97kuek.pages.dev/blog/prompt-engineering
 
 更新日は空欄でも保存できます。指定する場合は公開日より後の日付にします。
 
+## タグ
+
+記事の主題に合うタグを管理画面の候補から選びます。本文に出てくるだけの言語や製品名は追加しません。Markdownで編集する場合も、`.pages.yml` の `tags` にある値を使います。日英でタグと並び順をそろえます。
+
 ## 英語版
 
 英語版は別の記事として作成します。たとえば日本語版が`azure-search-notes.md`なら、英語版は`azure-search-notes-en.md`にします。
