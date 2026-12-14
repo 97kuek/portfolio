@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="764" viewBox="0 0 720 764" role="img" aria-labelledby="title desc">
+  <title id="title">Slackと研究室サーバーの構成</title>
+  <desc id="desc">研究室サーバーのBotがSocket Modeでイベントを受信し、Web APIでSlackに返信。tmuxで常駐するBotがClaude CodeかCodexを呼び出し、GPUでの実験を開始。終了後、実験ログを確認して同じスレッドに報告する。</desc>
+  <defs>
+    <marker id="down" markerWidth="4" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0 0 4 2.5 0 5Z" fill="#006b67"/></marker>
+    <marker id="up" markerWidth="4" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0 0 4 2.5 0 5Z" fill="#b33c16"/></marker>
+  </defs>
+  <path fill="#faf6ed" d="M0 0H720V764H0Z"/>
+  <g font-family="'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',sans-serif" fill="#152e50" text-anchor="middle">
+    <rect x="70" y="32" width="580" height="98" rx="18" fill="#182f52"/>
+    <g transform="translate(111 50)" fill="none" stroke="#a9e5d5" stroke-width="4">
+      <rect width="38" height="61" rx="7"/><path d="M13 52h12" stroke-linecap="round"/>
+    </g>
+    <text x="383" y="93" fill="white" font-size="34" font-weight="700">Slack（スマホ・PC）</text>
+    <rect x="22" y="223" width="676" height="518" fill="#e2eeeb" rx="24" stroke="#9fbfbd" stroke-width="2"/>
+    <text x="360" y="271" font-size="29" font-weight="700">研究室サーバー</text>
+    <g fill="#fff" stroke="#b1c9c8" stroke-width="2">
+      <rect x="70" y="304" width="580" height="95" rx="15"/>
+      <rect x="70" y="463" width="580" height="91" rx="15"/>
+      <rect x="70" y="619" width="580" height="89" rx="15"/>
+    </g>
+    <text x="360" y="363" font-size="31" font-weight="700">Slack Bot（tmux で常駐）</text>
+    <text x="360" y="520" font-size="31" font-weight="700">Claude Code または Codex</text>
+    <text x="360" y="675" font-size="30" font-weight="700">GPU での実験とログ</text>
+    <g fill="none" stroke-width="5">
+      <path d="M131 130V296" stroke="#006b67" marker-end="url(#down)"/>
+      <path d="M131 400V455" stroke="#006b67" marker-end="url(#down)"/>
+      <path d="M131 555V611" stroke="#006b67" marker-end="url(#down)"/>
+      <path d="M589 304V138" stroke="#b33c16" marker-end="url(#up)"/>
+      <path d="M589 463V407" stroke="#b33c16" marker-end="url(#up)"/>
+      <path d="M589 619V562" stroke="#b33c16" marker-end="url(#up)"/>
+    </g>
+    <g font-size="26" font-weight="600">
+      <g fill="#006b67" text-anchor="start">
+        <text x="151" y="169">イベント受信</text>
+        <text x="151" y="203">Socket Mode</text>
+        <text x="152" y="440">必要時に起動</text><text x="152" y="596">実験を開始</text>
+      </g>
+      <g fill="#a53510" text-anchor="end">
+        <text x="569" y="169">スレッド返信</text>
+        <text x="569" y="203">Web API</text>
+        <text x="568" y="440">結果と考察</text><text x="568" y="596">実験ログ</text>
+      </g>
+    </g>
+  </g>
+</svg>
