@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import satori from "satori"
 import sharp from "sharp"
 
+import { portrait } from "@/components/profile/portrait"
 import type { APIRoute } from "astro"
 import type { SocialCard } from "./social-card"
 
@@ -40,6 +41,16 @@ const japaneseBoldFont = readFont(
   "src/assets/og/NotoSansJP-Bold-subset.ttf",
 )
 
+const avatarSize = 48
+const avatar = sharp(Reflect.get(portrait.src, "fsPath"))
+  .resize(avatarSize * 2, avatarSize * 2, {
+    fit: portrait.fit,
+    position: portrait.position,
+  })
+  .png()
+  .toBuffer()
+  .then((png) => "data:image/png;base64," + png.toString("base64"))
+
 async function readCover(image: SocialCard["image"]) {
   // Astro's proxy exposes fsPath through get(), but hides it from the "in" operator.
   const path = image && Reflect.get(image, "fsPath")
@@ -60,7 +71,7 @@ export async function renderPostImage({
   image,
   signature,
 }: SocialCard): Promise<Buffer> {
-  const cover = await readCover(image)
+  const [cover, avatarSrc] = await Promise.all([readCover(image), avatar])
   // The portrait has clear space to the left. Other covers carry a short
   // caption on a gradient at the bottom so the illustration stays visible.
   const profile = !signature
@@ -109,12 +120,27 @@ export async function renderPostImage({
           </div>
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
               fontSize: profile ? 28 : 27,
               marginTop: 14,
               lineHeight: 1.3,
             }}
           >
-            {signature ?? description}
+            {signature && (
+              <img
+                alt=""
+                src={avatarSrc}
+                width={avatarSize}
+                height={avatarSize}
+                style={{
+                  marginRight: 14,
+                  borderRadius: "50%",
+                  border: "2px solid white",
+                }}
+              />
+            )}
+            <span>{signature ?? description}</span>
           </div>
         </div>
       </div>,
@@ -157,7 +183,7 @@ export async function renderPostImage({
   }
   for (
     let size = titleSize - 4;
-    textHeight > (profile ? 162 : 188) && size >= 28;
+    textHeight > (profile ? 162 : 202) && size >= 28;
     size -= 4
   ) {
     svg = await render(size)
