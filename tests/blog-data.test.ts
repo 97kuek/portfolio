@@ -1,5 +1,8 @@
 import assert from "node:assert/strict"
+import { readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
 import test from "node:test"
+import { parse } from "yaml"
 
 import {
   taxonomyEntries,
@@ -328,4 +331,33 @@ void test("recommendations require shared tags and rank overlap before date", ()
     second,
   ])
   assert.deepEqual(getRelatedPosts(current, [unrelated], 3), [])
+})
+
+void test("blog posts use CMS tags consistently across translations", () => {
+  const cms = parse(readFileSync(".pages.yml", "utf8"))
+  const blog = cms.content.find(({ name }: { name: string }) => name === "blog")
+  const tags = blog.fields.find(({ name }: { name: string }) => name === "tags")
+  assert.equal(tags.type, "select")
+  const allowed = new Set(tags.options.values)
+  const translations = new Map<string, string[]>()
+  for (const file of readdirSync("src/content/blog", {
+    recursive: true,
+    encoding: "utf8",
+  })) {
+    if (!file.endsWith(".md")) continue
+    const source = readFileSync(join("src/content/blog", file), "utf8")
+    const header = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+    assert.ok(header, file)
+    const post = parse(header[1])
+    const values = post.tags ?? []
+    assert.ok(Array.isArray(values), file)
+    assert.equal(new Set(values).size, values.length, file + ": duplicate tag")
+    for (const value of values)
+      assert.ok(allowed.has(value), file + ": unknown tag " + value)
+    if (!post.routeSlug || post.draft !== false) continue
+    const other = translations.get(post.routeSlug)
+    if (other)
+      assert.deepEqual(values, other, file + ": translation tags differ")
+    translations.set(post.routeSlug, values)
+  }
 })

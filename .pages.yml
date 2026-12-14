@@ -90,8 +90,19 @@ content:
           media: photos
       - name: tags
         label: タグ
-        type: string
-        list: true
+        type: select
+        description: 記事の主題を既存の候補から選びます。英語版も日本語版と同じタグにします。
+        options:
+          multiple: true
+          values:
+            - llm
+            - ocr
+            - poc
+            - python
+            - prompt-engineering
+            - internship
+            - sabera
+            - intro
       - name: authors
         label: 著者
         type: select
