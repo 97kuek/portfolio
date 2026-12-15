@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="820" viewBox="0 0 720 820" role="img" aria-labelledby="title desc">
+  <title id="title">実験の記録から研究の原則へ</title>
+  <desc id="desc">実験台帳をもとに研究メモの二つの欄を更新する。テーマの原則を提案するのは本人が振り返りを依頼したとき。本人が承認した一文だけが原則に加わる。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#183253"/></marker>
+  </defs>
+  <rect width="720" height="820" fill="#faf7ef"/>
+  <g text-anchor="middle" font-family="'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',sans-serif">
+    <rect x="30" y="26" width="660" height="114" fill="#183253" rx="16"/>
+    <text x="360" y="73" font-size="34" font-weight="700" fill="white">EXPERIMENTS.md</text>
+    <text x="360" y="114" font-size="26" font-weight="500" fill="white">実際の条件・測定値・再現手順</text>
+    <path d="M360 140V166H193V180" stroke="#183253" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <path d="M360 166H527V180" stroke="#183253" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <rect x="30" y="225" width="660" height="256" fill="#e0f0ea" rx="16"/>
+    <text x="193" y="212" font-size="26" font-weight="700" fill="#07635e">実験の直後</text>
+    <text x="527" y="212" font-size="26" font-weight="700" fill="#07635e">毎晩 0 時</text>
+    <rect x="49" y="245" width="302" height="137" fill="white" rx="16"/>
+    <rect x="369" y="245" width="302" height="137" fill="white" rx="16"/>
+    <text x="200" y="286" font-size="28" font-weight="700" fill="#07635e">直近の実験</text>
+    <text x="200" y="328" font-size="25" font-weight="500" fill="#183253">今回の仮説を</text>
+    <text x="200" y="361" font-size="25" font-weight="500" fill="#183253">どこまで試せたか</text>
+    <text x="520" y="286" font-size="28" font-weight="700" fill="#07635e">夜間の棚卸し</text>
+    <text x="520" y="328" font-size="25" font-weight="500" fill="#183253">過去の結果も含めて</text>
+    <text x="520" y="361" font-size="25" font-weight="500" fill="#183253">何が分かったか</text>
+    <text x="360" y="424" font-size="32" font-weight="700" fill="#07635e">RESEARCH.md</text>
+    <text x="360" y="460" font-size="25" font-weight="500" fill="#07635e">研究の現在地と、決めた方針</text>
+    <path d="M360 481V525" stroke="#183253" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <rect x="30" y="531" width="660" height="136" fill="#fae8d9" rx="16"/>
+    <text x="360" y="575" font-size="30" font-weight="700" fill="#984323">Slack で振り返りを依頼</text>
+    <text x="360" y="617" font-size="26" font-weight="500" fill="#183253">次も使いたい比較方法を確認し、</text>
+    <text x="360" y="651" font-size="26" font-weight="700" fill="#984323">本人が一文ずつ承認</text>
+    <path d="M360 667V700" stroke="#183253" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <rect x="30" y="706" width="660" height="90" fill="#183253" rx="16"/>
+    <text x="360" y="763" font-size="30" font-weight="700" fill="white">AGENTS.md　このテーマの原則</text>
+  </g>
+</svg>
